@@ -1,0 +1,106 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdfdfd;
+    color: #222;
+}
+
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 200px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px; 
+}
+
+.tupoksi-box {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 25px 30px;
+    background-color: #fff;
+    text-align: justify;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 30px auto;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 800px;
+}
+
+.tupoksi-box p {
+    margin-bottom: 16px;
+}
+
+.tupoksi-box ol {
+    counter-reset: item;
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.tupoksi-box li {
+    counter-increment: item;
+    margin-bottom: 10px;
+    position: relative;
+    padding-left: 25px; 
+    text-align: justify;
+}
+
+.tupoksi-box li::before {
+    content: counter(item) ".";
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: normal;
+}
+
+.center-link {
+  text-decoration: none;
+  color: #007BFF;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.center-link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+    .tupoksi-section {
+        margin: 10px auto;
+    }
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+
+    .tupoksi-box {
+        width: 80%;
+    }
+}

@@ -1,0 +1,107 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdfdfd;
+    color: #222;
+}
+
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 200px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.judul-wrapper-misi {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 50px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px; 
+}
+
+/* Visi */
+.visi-box {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 20px 25px;
+    background-color: #fff;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 30px auto;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 800px;
+}
+
+/* Misi */
+.misi-box {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 25px 30px;
+    background-color: #fff;
+    text-align: justify;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 30px auto;
+    font-size: 15px;
+    line-height: 1.8;
+    max-width: 800px;
+}
+
+.misi-box ol {
+    padding-left: 20px;
+}
+
+.misi-box li {
+    margin-bottom: 8px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .visi-misi-section {
+        margin: 10px auto;
+    }
+
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+
+    .visi-box,
+    .misi-box {
+        width: 80%; 
+        margin: 0 auto;
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+}

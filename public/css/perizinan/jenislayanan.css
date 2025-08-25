@@ -1,0 +1,125 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdfdfd;
+    color: #222;
+}
+
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 200px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px; 
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    margin-bottom: 30px;
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 16px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+}
+
+.accordion-item {
+    background-color: #e6f1fd;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.accordion-header {
+    width: 100%;
+    text-align: left;
+    font-weight: 600;
+    padding: 15px 20px;
+    font-size: 16px;
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+}
+
+.accordion-header::after {
+    content: '\25BC';
+    position: absolute;
+    right: 20px;
+    font-size: 14px;
+    transition: transform 0.3s;
+}
+
+.accordion-header.active::after {
+    transform: rotate(180deg);
+}
+
+.accordion-body {
+    padding: 15px 20px;
+    background: #fff;
+    border: 1px solid #ccc;
+    border-top: none;
+    display: none;
+    border-radius: 0 0 12px 12px;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+
+    .container {
+        width: 85%;
+        padding: 20px; 
+    }
+
+    .accordion-item {
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+
+    .accordion-header {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    .accordion-header::after {
+        right: 15px;
+        font-size: 12px;
+    }
+
+    .accordion-body {
+        padding: 12px 16px;
+        font-size: 12px;
+    }
+}

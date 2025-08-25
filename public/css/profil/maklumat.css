@@ -1,0 +1,70 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdfdfd;
+    color: #222;
+}
+
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 200px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px; 
+}
+
+.maklumat-box {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 25px 30px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 30px auto;
+    max-width: 800px;
+    text-align: center;
+}
+
+.maklumat-box img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+}
+
+@media (max-width: 768px) {
+    .maklumat-box {
+        width: 80%;
+    }
+    
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+}

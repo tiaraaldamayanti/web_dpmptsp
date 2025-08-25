@@ -1,0 +1,122 @@
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background-color: #fdfdfd;
+  color: #222;
+}
+
+/* Judul */
+.judul-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 200px;
+  margin-bottom: 30px;
+  gap: 12px;
+}
+
+.judul {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.garis {
+  height: 2px;
+  background-color: gold;
+  min-width: 60px;
+}
+
+/* Layout utama */
+.content-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 900px;
+  margin: auto;
+}
+
+/* Box Chart */
+.chart-container {
+  flex: 1;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;  /* Ketengahin isi secara horizontal */
+  justify-content: center;
+}
+
+.chart-container iframe {
+  width: 90% !important; 
+  max-width: 600px !important; 
+  height: 360px !important;
+  border: none;
+  display: block;       
+  margin: 0 auto;       
+}
+
+
+/* Tombol di bawah chart */
+.button-container {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.ikm-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0c2340;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.3s ease;
+  min-width: 220px;
+}
+
+.ikm-button:hover {
+  background: #1e3d70;
+}
+
+.ikm-button i {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+    .content-wrapper {
+        margin: 10px auto;
+    }
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+
+    .chart-container {
+        width: 80%;
+    }
+}

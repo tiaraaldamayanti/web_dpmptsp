@@ -1,0 +1,112 @@
+body {
+    font-family: 'Poppins', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+}
+
+/* Container utama */
+.pengaduan-container {
+    text-align: center;
+    padding: 40px 0;
+}
+
+/* Header */
+.header-section {
+    background: linear-gradient(to bottom, #e1f1fc, #ffffff);
+    padding: 30px 0 20px;
+    margin-top: 105px;
+}
+
+.judul-pengaduan {
+    font-size: 28px;
+    font-weight: bold;
+    color: #000;
+    margin: 0;
+}
+
+/* Mekanisme navigasi */
+.nav-mekanisme {
+    margin: 30px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.garis-kiri, 
+.garis-kanan {
+    width: 50px;
+    height: 2px;
+    background-color: gold;
+}
+
+.mekanisme-text {
+    font-weight: bold;
+    font-size: 18px;
+    color: #000;
+}
+
+/* Gambar alur */
+.gambar-alur img {
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+/* Box */
+.box {
+    border: 1px solid #ccc;
+    border-radius: 12px;
+    padding: 25px 30px;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 30px auto;
+    max-width: 800px;
+    text-align: center;
+}
+
+/* Gambar jangka waktu */
+.gambar-jangka-waktu img {
+    max-width: 100%;
+    height: auto;
+    margin-top: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .header-section {
+        width: 100vw; 
+        margin-top: 50px; 
+        margin-left: calc(-50vw + 50%);
+        padding: 20px 0 15px;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .judul-pengaduan {
+        font-size: 22px;
+    }
+
+    .mekanisme-text {
+        font-size: 16px;
+    }
+
+    .garis-kiri, 
+    .garis-kanan {
+        width: 35px;
+    }
+
+    .pengaduan-container {
+        padding: 20px 10px;
+    }
+
+    .sarana-box {
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+}

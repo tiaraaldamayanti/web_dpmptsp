@@ -1,0 +1,128 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #fdfdfd;
+    color: #222;
+}
+
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 200px;
+    margin-bottom: 30px;
+    text-align: center;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px; 
+}
+
+/* Flex layout */
+.profil-content {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 30px;
+}
+
+/* Image styling */
+.profil-image img {
+  width: 360px;
+  height: 260px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Text box */
+.profil-text-box {
+  max-width: 600px;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 25px;
+  margin-bottom: 30px;
+  text-align: justify;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  background-color: #fff;
+}
+
+.profil-text-box p {
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 25px; 
+  line-height: 1.6;
+  margin: 0 10px 10px 10px;
+}
+
+/* Link styling */
+.link-container {
+  text-align: center;
+}
+
+.center-link {
+  display: inline-block;
+  font-size: 13px;
+  text-decoration: none;
+  color: #007bff;
+  font-weight: bold;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+.center-link:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .profil-content {
+        flex-direction: column; 
+        align-items: center;   
+        text-align: center;     
+        gap: 20px;
+    }
+
+    .profil-image img {
+        width: 90%;          
+        max-width: 320px;       
+        height: auto;             
+    }
+
+    .profil-text-box {
+        width: 80%;
+        text-align: justify;
+    }
+    
+    .profil-text-box p {
+      font-size: 13px;
+    }
+
+    .judul-wrapper {
+        margin-top: 100px;
+        gap: 8px; 
+    }
+
+    .judul {
+        font-size: 16px;
+        max-width: 320px;
+    }
+
+    .garis {
+        height: 2px;
+        background-color: gold;
+        min-width: 40px; 
+    }
+}

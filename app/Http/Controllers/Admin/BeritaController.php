@@ -1,18 +1,24 @@
 <?php
 
-// app/Http/Controllers/Admin/BeritaController.php
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Berita;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class BeritaController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $berita = Berita::latest()->get();
+        $perPage = $request->input('perPage', 10); 
+
+        // ambil berita terbaru tanpa soft delete
+        $berita = Berita::with(['creator', 'updater', 'deleter'])
+                        ->latest()
+                        ->paginate($perPage);
+
         return view('admin.berita.index', compact('berita'));
     }
 
@@ -23,55 +29,72 @@ class BeritaController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'judul' => 'required',
-            'isi' => 'required',
+        $request->validate([
+            'judul'   => 'required|string',
+            'isi'     => 'required',
             'tanggal' => 'required|date',
-            'gambar' => 'nullable|image|max:2048',
+            'gambar'  => 'nullable|image|mimes:jpeg,png,jpg|max:1024',
         ]);
 
+        $data = $request->only(['judul', 'isi', 'tanggal']);
+        $data['created_by'] = Auth::guard('admin')->id();
+
         if ($request->hasFile('gambar')) {
-            $validated['gambar'] = $request->file('gambar')->store('berita', 'public');
+            // tetap pakai storage lama
+            $file = $request->file('gambar');
+            $data['gambar'] = $file->store('berita', 'public'); 
         }
 
-        Berita::create($validated);
+        Berita::create($data);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil ditambahkan.');
     }
 
-    public function edit(Berita $berita)
+    public function edit($id)
     {
+        $berita = Berita::findOrFail($id);
         return view('admin.berita.edit', compact('berita'));
     }
 
-    public function update(Request $request, Berita $berita)
+    public function update(Request $request, $id)
     {
-        $validated = $request->validate([
-            'judul' => 'required',
-            'isi' => 'required',
+        $berita = Berita::findOrFail($id);
+
+        $request->validate([
+            'judul'   => 'required|string',
+            'isi'     => 'required',
             'tanggal' => 'required|date',
-            'gambar' => 'nullable|image|max:2048',
+            'gambar'  => 'nullable|image|mimes:jpeg,png,jpg|max:1024',
         ]);
 
+        $data = $request->only(['judul', 'isi', 'tanggal']);
+        $data['updated_by'] = Auth::guard('admin')->id();
+
         if ($request->hasFile('gambar')) {
-            if ($berita->gambar) {
+            if ($berita->gambar && Storage::disk('public')->exists($berita->gambar)) {
                 Storage::disk('public')->delete($berita->gambar);
             }
-            $validated['gambar'] = $request->file('gambar')->store('berita', 'public');
+            $data['gambar'] = $request->file('gambar')->store('berita', 'public');
         }
 
-        $berita->update($validated);
+        $berita->update($data);
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil diperbarui.');
     }
 
-    public function destroy(Berita $berita)
+    public function destroy($id)
     {
-        if ($berita->gambar) {
+        $berita = Berita::findOrFail($id);
+
+        // catat admin yang hapus sebelum delete
+        $berita->deleted_by = Auth::guard('admin')->id();
+        $berita->save();
+
+        if ($berita->gambar && Storage::disk('public')->exists($berita->gambar)) {
             Storage::disk('public')->delete($berita->gambar);
         }
 
-        $berita->delete();
+        $berita->delete(); // hard delete
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus.');
     }

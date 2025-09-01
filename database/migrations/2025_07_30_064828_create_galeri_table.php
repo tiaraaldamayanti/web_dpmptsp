@@ -6,18 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up()
 {
-    Schema::table('galeri', function (Blueprint $table) {
-        $table->date('tanggal')->after('judul');
+    Schema::create('galeri', function (Blueprint $table) {
+        $table->id();
+        $table->string('judul');
+        $table->text('deskripsi')->nullable();
+        $table->string('foto')->nullable();
+        $table->timestamps();
     });
 }
 
-public function down()
-{
-    Schema::table('galeri', function (Blueprint $table) {
-        $table->dropColumn('tanggal');
-    });
-}
 
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('galeri');
+    }
 };

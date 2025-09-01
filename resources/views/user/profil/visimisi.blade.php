@@ -12,31 +12,33 @@
 @include('layouts.navbar')
 
     <section class="visi-misi-section">
+        {{-- VISI --}}
         <div class="judul-wrapper">
             <span class="garis"></span>
-            <h2 class="judul">
-                VISI
-            </h2>
+            <h2 class="judul">VISI</h2>
             <span class="garis"></span>
         </div>
         <div class="visi-box">
-            Memberikan Kemudahan Perizinan Bagi Masyarakat Kota Cimahi
+            @forelse($visi as $item)
+                <p>{!! $item->deskripsi !!}</p>
+            @empty
+                <p class="text-center">Belum ada visi.</p>
+            @endforelse
         </div>
 
+        {{-- MISI --}}
         <div class="judul-wrapper-misi">
             <span class="garis"></span>
-            <h2 class="judul">
-                MISI
-            </h2>
+            <h2 class="judul">MISI</h2>
             <span class="garis"></span>
         </div>
         <div class="misi-box">
             <ol>
-                <li>Meningkatkan Kualitas Pelayanan Perizinan Dan Non Perizinan Secara Profesional</li>
-                <li>Meningkatkan Kualitas Sumber Daya Manusia Pelayanan</li>
-                <li>Penggunaan Sistem Informasi Dalam Mempercepat Pelayanan</li>
-                <li>Mengelola Pengaduan Masyarakat Secara Responsif</li>
-                <li>Menyediakan Sarana Dan Prasarana Yang Memadai</li>
+                @forelse($misi as $item)
+                    <li>{!! $item->deskripsi !!}</li>
+                @empty
+                    <li>Belum ada misi.</li>
+                @endforelse
             </ol>
         </div>
     </section>

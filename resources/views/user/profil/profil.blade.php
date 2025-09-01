@@ -10,41 +10,59 @@
 </head>
 <body>
 
-<!-- Navbar -->
-@include('layouts.navbar')
+    <!-- Navbar -->
+    @include('layouts.navbar')
 
     <div class="profil-dinas-section">
         <div class="judul-wrapper">
             <span class="garis"></span>
-            <h2 class="judul">
-                PROFIL DINAS
-            </h2>
+            <h2 class="judul">PROFIL DINAS</h2>
             <span class="garis"></span>
         </div>
 
-        <div class="profil-content">
-            <div class="profil-image">
-                <img src="{{ asset('img/maklumat.jpg') }}" alt="Profil Dinas"
-                    onerror="this.src='https://via.placeholder.com/300x200/cccccc/ffffff?text=Profil+Image'">
-            </div>
+        @forelse($profil as $item)
+            <div class="profil-content">
+                <div class="profil-image">
+                    @if($item->gambar)
+                        <img src="{{ asset('uploads/' . $item->gambar) }}" 
+                             alt="{{ $item->judul }}"
+                             onerror="this.src='https://via.placeholder.com/300x200/cccccc/ffffff?text=Profil+Image'">
+                    @else
+                        <img src="https://via.placeholder.com/300x200/cccccc/ffffff?text=Profil+Image" alt="Default Image">
+                    @endif
+                </div>
 
-            <div class="profil-text-box">
-                <p>
-                    Salah satu tujuan pelaksanaan otonomi daerah adalah untuk meningkatkan kemandirian daerah sesuai amanat
-                    Undang-Undang Nomor 23 Tahun 2014 tentang Pemerintahan Daerah. Kebijaksanaan otonomi daerah di bidang
-                    pembangunan memberi keleluasaan kepada daerah untuk mengatur dan mengelola pembangunan di daerahnya
-                    sendiri sesuai dengan kewenangannya, tanpa campur tangan dari Pemerintah Pusat. Namun, di sisi lain,
-                    daerah dituntut untuk mampu mengatur dan mengelola daerahnya beserta segala potensinya secara optimal.
-                </p>
-                <div class="link-container">
-                    <a href="profil/profil.blade.php" class="center-link">Klik di sini</a>
+                <div class="profil-text-box">
+
+                    {{-- deskripsi justify --}}
+                    <p style="text-align: justify;">
+                        {!! $item->deskripsi !!}
+                    </p>
+
+                    {{-- kalau ada file tambahan --}}
+                    @if($item->file)
+                        <div class="link-container mt-2">
+                            <p style="text-align: justify; margin-bottom: 6px;">
+                                Untuk lebih memperjelas profil DPMPTSP Kota Cimahi berikut kompetensi pegawai 
+                                yang bekerja pada DPMPTSP Kota Cimahi:
+                            </p>
+                            <a href="{{ asset('uploads/' . $item->file) }}" 
+                               target="_blank" 
+                               rel="noopener noreferrer" 
+                               class="center-link">
+                                klik disini
+                            </a>
+                        </div>
+                    @endif
                 </div>
             </div>
-        </div>
+        @empty
+            <p class="text-center">Belum ada data profil.</p>
+        @endforelse
     </div>
 
-<!--footer-->
-@include('layouts.footer')
+    <!-- Footer -->
+    @include('layouts.footer')
 
 </body>
 </html>

@@ -16,6 +16,11 @@
           <div class="mb-3">
               <label class="form-label">Upload Foto / PDF</label>
               <input type="file" name="file" class="form-control" accept="image/*,application/pdf" required>
+              <small class="text-muted">Ukuran maksimal 2MB. Format: JPG, JPEG, PNG, PDF.</small>
+              {{-- Pesan Error --}}
+              @error('file')
+                  <div class="text-danger small mt-1">{{ $message }}</div>
+              @enderror
           </div>
           <button type="submit" class="btn btn-primary">Simpan</button>
           <a href="{{ route('admin.struktur.index') }}" class="btn btn-secondary">Batal</a>

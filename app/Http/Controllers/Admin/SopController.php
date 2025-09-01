@@ -8,30 +8,38 @@ use Illuminate\Http\Request;
 
 class SopController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $sop = Sop::latest()->get();
+        $perPage = $request->input('perPage', 10);
+        $sop = Sop::latest()->paginate($perPage);
+
         return view('admin.sop.index', compact('sop'));
+    }
+
+    public function userIndex()
+    {
+        $sop = Sop::latest()->get(); // ambil semua SOP
+        return view('user.sop', compact('sop'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'tentang' => 'required',
+            'tentang'   => 'required',
             'deskripsi' => 'required',
-            'file' => 'nullable|mimes:pdf|max:2048',
+            'file'      => 'nullable|mimes:pdf|max:2048',
         ]);
 
         $fileName = null;
-        if($request->hasFile('file')){
-            $fileName = time().'_'.$request->file('file')->getClientOriginalName();
-            $request->file('file')->move(public_path('uploads'), $fileName);
+        if ($request->hasFile('file')) {
+            $fileName = time() . '_' . $request->file('file')->getClientOriginalName();
+            $request->file('file')->move(public_path('uploads/sop'), $fileName);
         }
 
         Sop::create([
-            'tentang' => $request->tentang,
+            'tentang'   => $request->tentang,
             'deskripsi' => $request->deskripsi,
-            'file' => $fileName
+            'file'      => $fileName,
         ]);
 
         return redirect()->route('admin.sop.index')->with('success', 'Data SOP berhasil ditambahkan');
@@ -51,21 +59,21 @@ class SopController extends Controller
     public function update(Request $request, Sop $sop)
     {
         $request->validate([
-            'tentang' => 'required',
+            'tentang'   => 'required',
             'deskripsi' => 'required',
-            'file' => 'nullable|mimes:pdf|max:2048',
+            'file'      => 'nullable|mimes:pdf|max:2048',
         ]);
 
-        if($request->hasFile('file')){
-            $fileName = time().'_'.$request->file('file')->getClientOriginalName();
-            $request->file('file')->move(public_path('uploads'), $fileName);
+        if ($request->hasFile('file')) {
+            $fileName = time() . '_' . $request->file('file')->getClientOriginalName();
+            $request->file('file')->move(public_path('uploads/sop'), $fileName);
             $sop->file = $fileName;
         }
 
         $sop->update([
-            'tentang' => $request->tentang,
+            'tentang'   => $request->tentang,
             'deskripsi' => $request->deskripsi,
-            'file' => $sop->file
+            'file'      => $sop->file,
         ]);
 
         return redirect()->route('admin.sop.index')->with('success', 'Data SOP berhasil diperbarui');
@@ -73,9 +81,10 @@ class SopController extends Controller
 
     public function destroy(Sop $sop)
     {
-        if($sop->file && file_exists(public_path('uploads/'.$sop->file))){
-            unlink(public_path('uploads/'.$sop->file));
+        if ($sop->file && file_exists(public_path('uploads/' . $sop->file))) {
+            unlink(public_path('uploads/' . $sop->file));
         }
+
         $sop->delete();
 
         return back()->with('success', 'Data SOP berhasil dihapus');

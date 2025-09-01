@@ -11,18 +11,35 @@
 <!-- Navbar -->
 @include('layouts.navbar')
 
-    <section class="struktur-section">
-        <div class="judul-wrapper">
-            <span class="garis"></span>
-            <h2 class="judul">
-                STRUKTUR ORGANISASI
-            </h2>
-            <span class="garis"></span>
-        </div>
-        <div class="struktur-box">
+<section class="struktur-section">
+    <div class="judul-wrapper">
+        <span class="garis"></span>
+        <h2 class="judul">
+            STRUKTUR ORGANISASI
+        </h2>
+        <span class="garis"></span>
+    </div>
+    <div class="struktur-box">
+        @if($struktur && $struktur->count())
+            {{-- Ambil data terbaru dari collection --}}
+            @php
+                $item = $struktur->last(); // bisa juga first() sesuai kebutuhan
+            @endphp
+
+            @if(Str::endsWith($item->file, ['.jpg','.jpeg','.png']))
+                <img src="{{ asset('uploads/'.$item->file) }}" 
+                     alt="Struktur Organisasi DPMPTSP">
+            @else
+                {{-- Jika file PDF, bisa tampilkan embed atau icon --}}
+                <iframe src="{{ asset('uploads/'.$item->file) }}" 
+                        style="width: 100%; height: 500px;" 
+                        frameborder="0"></iframe>
+            @endif
+        @else
             <img src="img/struktur.png" alt="Struktur Organisasi DPMPTSP">
-        </div>
-    </section>
+        @endif
+    </div>
+</section>
 
 <!--footer-->
 @include('layouts.footer')

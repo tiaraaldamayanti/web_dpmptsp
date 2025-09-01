@@ -3,8 +3,8 @@
 @section('title', 'Sejarah - Dinas')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h2>Sejarah Dinas</h2>
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+  <h2 class="mb-2 mb-sm-0">Sejarah Dinas</h2>
   <a href="{{ route('admin.sejarah.create') }}" class="btn btn-outline-primary btn-sm">
     <i class="fas fa-plus"></i> Tambah Sejarah
   </a>
@@ -12,34 +12,67 @@
 
 <div class="row">
 @forelse($sejarah as $item)
-  <div class="col-md-4 mb-4">
+  <div class="col-lg-4 col-md-6 col-12 mb-4">
     <div class="card shadow-sm h-100">
       @if($item->gambar)
         <img src="{{ asset('storage/' . $item->gambar) }}" 
-             class="card-img-top p-2" 
+             class="card-img-top p-2 img-fluid" 
              alt="Gambar Sejarah"
              style="height: 200px; object-fit: contain; background-color: #f8f9fa;">
       @endif
       <div class="card-body">
         <h6 class="card-title">{{ $item->judul }}</h6>
-        <p class="card-text text-justify" style="font-size: 0.9rem;">
-          {{ \Illuminate\Support\Str::limit(strip_tags($item->narasi), 100) }}
+        <p class="card-text text-justify" style="font-size: 0.9rem; word-break: break-word;">
+          {!! \Illuminate\Support\Str::limit($item->narasi, 100) !!}
         </p>
       </div>
-      <div class="card-footer bg-white">
-        <a href="{{ route('admin.sejarah.edit', $item->id) }}" class="btn btn-sm btn-success">
+      <div class="card-footer bg-white d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-primary flex-grow-1" 
+                data-bs-toggle="modal" data-bs-target="#modalSejarah{{ $item->id }}">
+          <i class="fas fa-eye"></i> Lihat
+        </button>
+        <a href="{{ route('admin.sejarah.edit', $item->id) }}" 
+           class="btn btn-sm btn-success flex-grow-1">
           <i class="fas fa-edit"></i> Edit
         </a>
         <form action="{{ route('admin.sejarah.destroy', $item->id) }}" 
-              method="POST" 
-              class="d-inline" 
+              method="POST" class="flex-grow-1"
               onsubmit="return confirm('Yakin ingin menghapus data ini?')">
           @csrf
           @method('DELETE')
-          <button type="submit" class="btn btn-sm btn-danger">
+          <button type="submit" class="btn btn-sm btn-danger w-100">
             <i class="fas fa-trash"></i> Hapus
           </button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal fade" id="modalSejarah{{ $item->id }}" tabindex="-1" 
+       aria-labelledby="modalSejarahLabel{{ $item->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 800px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalSejarahLabel{{ $item->id }}">{{ $item->judul }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+          @if($item->gambar)
+            <div class="text-center mb-3">
+              <img src="{{ asset('storage/' . $item->gambar) }}" 
+                   class="img-fluid rounded shadow-sm" 
+                   alt="Gambar {{ $item->judul }}" 
+                   style="max-height: 300px; object-fit: contain;">
+            </div>
+          @endif
+          <div class="text-justify" style="word-break: break-word;">
+            {!! $item->narasi !!} {{-- menampilkan HTML dari CKEditor --}}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+        </div>
       </div>
     </div>
   </div>

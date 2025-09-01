@@ -9,10 +9,20 @@ use Illuminate\Support\Facades\Storage;
 
 class MekanismePengaduanController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data = MekanismePengaduan::all();
+        $perPage = $request->input('perPage', 10);
+        $data = MekanismePengaduan::latest()->paginate($perPage);
+
         return view('admin.pengaduan.mekanisme.index', compact('data'));
+    }
+
+    public function userIndex()
+    {
+        // Ambil semua data mekanisme tanpa pagination agar mudah ditampilkan di user
+        $mekanisme = \App\Models\SaranaPengaduan::latest()->get();
+
+        return view('user.mekanisme.mekanisme', compact('mekanisme'));
     }
 
     public function create()
@@ -24,6 +34,9 @@ class MekanismePengaduanController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ], [
+            'file.mimes'    => 'Format file harus JPG, JPEG, PNG, atau PDF.',
+            'file.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
         $path = $request->file('file')->store('pengaduan/mekanisme', 'public');
@@ -43,7 +56,10 @@ class MekanismePengaduanController extends Controller
     public function update(Request $request, MekanismePengaduan $mekanisme)
     {
         $request->validate([
-            'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ], [
+            'file.mimes'    => 'Format file harus JPG, JPEG, PNG, atau PDF.',
+            'file.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
         if ($request->hasFile('file')) {

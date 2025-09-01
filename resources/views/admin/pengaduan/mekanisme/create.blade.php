@@ -20,6 +20,10 @@
       <div class="mb-3">
         <label for="file" class="form-label">Upload File / Foto</label>
         <input type="file" class="form-control" id="file" name="file" required>
+        <small class="text-muted">Ukuran maksimal 2MB. Format: JPG, JPEG, PNG, PDF</small>
+        @error('file')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">

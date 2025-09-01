@@ -1,15 +1,37 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use App\Http\Middleware\RedirectIfNotAdmin;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Admin\SejarahController;
 use App\Http\Controllers\Admin\ProfilController;
+use App\Models\Profil;
 use App\Http\Controllers\Admin\TupoksiController;
+use App\Models\Tupoksi;
 use App\Http\Controllers\Admin\VisiMisiController;
+use App\Models\Visi;
+use App\Models\Misi;
+use App\Http\Controllers\Admin\StrukturOrganisasiController;
+use App\Models\StrukturOrganisasi;
+use App\Http\Controllers\Admin\MaklumatController;
+use App\Models\Maklumat;
+use App\Http\Controllers\Admin\SopController;
+use App\Models\Sop;
+use App\Http\Controllers\Admin\RegulasiController;
+use App\Models\Regulasi;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\ArtikelController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Admin\JenisLayananController;
+use App\Models\JenisLayanan;
+use App\Http\Controllers\Admin\PenghargaanController;
+use App\Http\Controllers\Admin\AsnTeladanController;
+
 use App\Http\Controllers\Admin\PengaduanController;
+use App\Http\Controllers\Admin\MekanismePengaduanController;
+use App\Http\Controllers\Admin\SaranaPengaduanController;
+use App\Models\Artikel;
 use App\Models\Video;
 use App\Models\Pengumuman;
 use App\Models\Agenda;
@@ -20,9 +42,21 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/admin/dashboard', function () {
-    return view('admin.dashboard');
-})->name('admin.dashboard');
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Login admin (tidak pakai middleware)
+    Route::get('login', [AdminController::class, 'showLoginForm'])->name('login');
+    Route::post('login', [AdminController::class, 'login'])->name('login.post');
+
+    // Routes yang wajib login admin
+    Route::middleware(RedirectIfNotAdmin::class)->group(function () {
+        Route::get('dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('profile', [AdminController::class, 'profile'])->name('profile');
+        Route::get('profile/edit', [AdminController::class, 'editProfile'])->name('profile.edit');
+        Route::put('profile', [AdminController::class, 'updateProfile'])->name('profile.update');
+        Route::post('logout', [AdminController::class, 'logout'])->name('logout');
+    });
+});
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('sejarah', SejarahController::class);
@@ -127,41 +161,56 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 });
 
-/* Routes User */
 Route::get('/', function () {
     $videos = Video::latest()->get();
-    $pengumuman = Pengumuman::latest()->get(); 
-    $agenda = Agenda::latest()->get(); 
-    $galeri = Galeri::latest()->get();
+    $pengumuman = Pengumuman::latest()->get();
+    $agenda = Agenda::latest()->get();
+    $galeri = Galeri::with('creator')->latest()->take(4)->get();
+    $artikel = Artikel::latest()->get();
 
-    return view('user.index', compact('videos', 'pengumuman', 'agenda', 'galeri'));
+    // Buat data untuk JS
+    $galeriJs = $galeri->map(function($item) {
+        return [
+            'judul' => $item->judul,
+            'foto'  => Storage::url($item->foto),
+            'tanggal' => $item->tanggal 
+                ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') 
+                : ($item->creator ? $item->creator->created_at->format('Y-m-d') : $item->created_at->format('Y-m-d')),
+        ];
+    });
+
+    return view('user.index', compact('videos', 'pengumuman', 'agenda', 'galeri', 'artikel', 'galeriJs'));
 });
 
 
 
-/* PROFIL */
+/* SEJARAH */
 Route::get('/sejarah', function () {
     return view('user.profil.sejarah');
 })->name('sejarah');
 
+/* PROFIL */
 Route::get('/profil', function () {
-    return view('user.profil.profil');
+    $profil = Profil::all();
+    return view('user.profil.profil', compact('profil'));
 })->name('profil');
 
 Route::get('/visimisi', function () {
-    return view('user.profil.visimisi');
+    $visi = Visi::all();
+    $misi = Misi::all();
+    return view('user.profil.visimisi', compact('visi', 'misi'));
 })->name('visimisi');
 
 Route::get('/tupoksi', function () {
-    return view('user.profil.tupoksi');
+    $tupoksi = Tupoksi::all();
+    return view('user.profil.tupoksi', compact('tupoksi'));
 })->name('tupoksi');
 
-Route::get('/struktur', function () {
-    return view('user.profil.struktur');
-})->name('struktur');
+Route::get('/struktur', [StrukturOrganisasiController::class, 'userStruktur'])->name('struktur');
 
 Route::get('/maklumat', function () {
-    return view('user.profil.maklumat');
+    $maklumat = Maklumat::all();
+    return view('user.profil.maklumat', compact('maklumat'));
 })->name('maklumat');
 
 Route::get('/NilaiIKM', function () {
@@ -170,7 +219,8 @@ Route::get('/NilaiIKM', function () {
 
 /* PERIZINAN */
 Route::get('/jenislayanan', function () {
-    return view('user.perizinan.jenislayanan');
+    $layanan = JenisLayanan::all();
+    return view('user.perizinan.jenislayanan', compact('layanan'));
 })->name('jenislayanan');
 
 Route::get('/dashboardperizinan', function () {
@@ -178,30 +228,28 @@ Route::get('/dashboardperizinan', function () {
 })->name('dashboardperizinan');
 
 Route::get('/sop', function () {
-    return view('user.perizinan.sop');
+    $sop = Sop::latest()->get();
+    return view('user.perizinan.sop', compact('sop'));
 })->name('sop');
 
 Route::get('/regulasi', function () {
-    return view('user.perizinan.regulasi');
+    $regulasi = Regulasi::latest()->get(); // atau ->paginate(10)
+    return view('user.perizinan.regulasi', compact('regulasi'));
 })->name('regulasi');
 
-Route::get('/penghargaan', function () {
-    return view('user.perizinan.penghargaan');
-})->name('penghargaan');
+// route untuk user
+Route::get('/penghargaan', [PenghargaanController::class, 'userIndex'])
+     ->name('penghargaan');
 
-Route::get('/asnteladan', function () {
-    return view('user.perizinan.asnteladan');
-})->name('asnteladan');
+Route::get('/asnteladan', [AsnTeladanController::class, 'userIndex'])->name('asnteladan');
 
 /* MEKANISME DAN SARANA */
-Route::get('/mekanisme', function () {
-    return view('user.mekanisme.mekanisme');
-})->name('mekanisme');
+Route::get('/mekanisme', [PengaduanController::class, 'userIndex'])->name('mekanisme');
+
+/* INFORMASI USER */
+Route::get('/video', [VideoController::class, 'index'])->name('video.index');
 
 /* PENANAMAN MODAL */
 Route::get('/sitampan', function () {
     return view('user.penmo.sitampan');
 })->name('sitampan');
-
-/* INFORMASI USER */
-Route::get('/video', [VideoController::class, 'index'])->name('video.index');

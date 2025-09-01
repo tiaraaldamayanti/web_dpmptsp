@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <style>
     body {
@@ -100,6 +101,7 @@
       border-radius: 50%;
       margin-right: 10px;
       object-fit: cover;
+      display: block;
     }
 
     .sidebar-header div {
@@ -471,8 +473,11 @@ table td:last-child {
   </button>
   <div class="left-title">DPMPTSPadmin</div>
   <div class="right-content">
-    <div>Today : 29-07-2025</div>
-    <a href="#" class="btn btn-danger btn-sm btn-logout">Logout</a>
+    <div>Today : {{ \Carbon\Carbon::now()->format('d-m-Y') }}</div>
+    <form action="{{ route('admin.logout') }}" method="POST">
+      @csrf
+      <button class="btn btn-danger">Logout</button>
+    </form>
   </div>
 </div>
 
@@ -483,9 +488,22 @@ table td:last-child {
   <!-- SIDEBAR -->
   <div class="sidebar" id="sidebar">
     <div class="sidebar-header">
-      <img src="https://i.ibb.co/Krn6vLc/user.png" alt="Admin">
+      <a href="{{ route('admin.profile') }}">
+        @php
+          $admin = Auth::guard('admin')->user();
+          $initial = strtoupper(substr($admin->name, 0, 1));
+        @endphp
+
+        @if($admin->photo)
+          <img src="{{ asset('storage/' . $admin->photo) }}" alt="{{ $admin->name }}" style="margin-right:10px;">
+        @else
+          <div style="width:42px; height:42px; border-radius:50%; background-color:#6c7a96; color:white; display:flex; align-items:center; justify-content:center; font-weight:bold; margin-right:10px;">
+            {{ $initial }}
+          </div>
+        @endif
+      </a>
       <div>
-        <strong>Admin</strong>
+        <strong>{{ Auth::guard('admin')->user()->name }}</strong>
         <small>● Online</small>
       </div>
     </div>

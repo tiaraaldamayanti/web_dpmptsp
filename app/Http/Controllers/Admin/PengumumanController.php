@@ -5,65 +5,107 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Pengumuman;
-
+use App\Models\ActivityLog;
+use Illuminate\Support\Facades\Auth;
 
 class PengumumanController extends Controller
 {
+    public function index(Request $request)
+    {
+        $perPage = $request->input('perPage', 10);
+        $pengumuman = Pengumuman::with(['creator', 'updater', 'deleter']) // eager load
+                        ->latest()
+                        ->paginate($perPage);
 
-public function index()
-{
-    $pengumuman = Pengumuman::latest()->get();
-    return view('admin.pengumuman.index', compact('pengumuman'));
-}
+        return view('admin.pengumuman.index', compact('pengumuman'));
+    }
 
-public function create()
-{
-    return view('admin.pengumuman.create');
-}
+    public function create()
+    {
+        return view('admin.pengumuman.create');
+    }
 
-public function store(Request $request)
-{
-    $request->validate([
-        'judul' => 'required',
-        'isi' => 'required',
-        'tanggal' => 'required|date',
-    ]);
+    public function store(Request $request)
+    {
+        $request->validate([
+            'judul'   => 'required|string|max:255',
+            'isi'     => 'required|string',
+            'tanggal' => 'required|date',
+        ]);
 
-    Pengumuman::create($request->all());
+        $pengumuman = new Pengumuman($request->all());
+        $pengumuman->created_by = Auth::guard('admin')->id(); // simpan admin yg buat
+        $pengumuman->save();
 
-    return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman berhasil ditambahkan.');
-}
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => 'create',
+            'model'       => 'Pengumuman',
+            'model_id'    => $pengumuman->id,
+            'description' => 'Menambahkan pengumuman: ' . $pengumuman->judul,
+        ]);
 
-public function show($id)
-{
-    $item = Pengumuman::findOrFail($id);
-    return view('admin.pengumuman.show', compact('item'));
-}
+        return redirect()->route('admin.pengumuman.index')
+                         ->with('success', 'Pengumuman berhasil ditambahkan.');
+    }
 
-public function edit($id)
-{
-    $pengumuman = Pengumuman::findOrFail($id);
-    return view('admin.pengumuman.edit', compact('pengumuman'));
-}
+    public function show($id)
+    {
+        $item = Pengumuman::with(['creator', 'updater', 'deleter'])->findOrFail($id);
+        return view('admin.pengumuman.show', compact('item'));
+    }
 
-public function update(Request $request, $id)
-{
-    $request->validate([
-        'judul' => 'required',
-        'isi' => 'required',
-        'tanggal' => 'required|date',
-    ]);
+    public function edit($id)
+    {
+        $pengumuman = Pengumuman::findOrFail($id);
+        return view('admin.pengumuman.edit', compact('pengumuman'));
+    }
 
-    $item = Pengumuman::findOrFail($id);
-    $item->update($request->all());
+    public function update(Request $request, $id)
+    {
+        $request->validate([
+            'judul'   => 'required|string|max:255',
+            'isi'     => 'required|string',
+            'tanggal' => 'required|date',
+        ]);
 
-    return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman berhasil diperbarui.');
-}
+        $item = Pengumuman::findOrFail($id);
+        $item->update(array_merge(
+            $request->all(),
+            ['updated_by' => Auth::guard('admin')->id()]
+        ));
 
-public function destroy($id)
-{
-    Pengumuman::destroy($id);
-    return redirect()->route('admin.pengumuman.index')->with('success', 'Pengumuman berhasil dihapus.');
-}
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => 'update',
+            'model'       => 'Pengumuman',
+            'model_id'    => $item->id,
+            'description' => 'Mengedit pengumuman: ' . $item->judul,
+        ]);
 
+        return redirect()->route('admin.pengumuman.index')
+                         ->with('success', 'Pengumuman berhasil diperbarui.');
+    }
+
+    public function destroy($id)
+    {
+        $item  = Pengumuman::findOrFail($id);
+        $judul = $item->judul;
+
+        // catat siapa yg hapus
+        $item->deleted_by = Auth::guard('admin')->id();
+        $item->save();
+        $item->delete();
+
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => 'delete',
+            'model'       => 'Pengumuman',
+            'model_id'    => $id,
+            'description' => 'Menghapus pengumuman: ' . $judul,
+        ]);
+
+        return redirect()->route('admin.pengumuman.index')
+                         ->with('success', 'Pengumuman berhasil dihapus.');
+    }
 }

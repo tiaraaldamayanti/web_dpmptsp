@@ -3,15 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-        <link rel="stylesheet" href="{{ asset('css/profil/sejarah.css') }}">
+    <title>Sejarah - DPMPTSP Cimahi</title>
+    <link rel="stylesheet" href="{{ asset('css/profil/sejarah.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
 </head>
 <body>
-<!-- Navbar -->
- @include('layouts.navbar')
+@include('layouts.navbar')
 
-    <div class="header-container">
+<div class="header-container">
     <div class="header-left">
         <img src="../img/gedung_mpp.png" alt="Gedung MPP">
     </div>
@@ -26,10 +25,23 @@
 </div>
 
 <div class="sejarah-box">
-    Memberikan Kemudahan Perizinan Bagi Masyarakat Kota Cimahi
+    @php
+        $sejarah = $sejarah ?? \App\Models\Sejarah::select('id','narasi','created_at')->latest()->get();
+    @endphp
+
+    @forelse($sejarah as $item)
+        <div class="sejarah-item" style="margin-bottom: 1.5rem;">
+            <h3 style="margin-bottom: .5rem;">{{ $item->judul }}</h3>
+            <div style="text-align: justify;">
+                {!! $item->narasi !!}
+            </div>
+        </div>
+        <hr>
+    @empty
+        <p class="text-center">Belum ada data sejarah.</p>
+    @endforelse
 </div>
 
-<!--footer-->
 @include('layouts.footer')
 </body>
 </html>

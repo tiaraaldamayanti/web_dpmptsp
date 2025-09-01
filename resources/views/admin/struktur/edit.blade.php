@@ -33,9 +33,14 @@
       <div class="mb-3">
         <label for="file" class="form-label">Upload File Baru (Opsional)</label>
         <input type="file" class="form-control" id="file" name="file" accept=".jpg,.jpeg,.png,.pdf">
+        <small class="text-muted">Ukuran maksimal 2MB. Format: JPG, JPEG, PNG, PDF.</small>
         @if($struktur->file)
           <small>File saat ini: <a href="{{ asset('uploads/' . $struktur->file) }}" target="_blank">Lihat</a></small>
         @endif
+        {{-- Pesan Error --}}
+        @error('file')
+            <div class="text-danger small mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">

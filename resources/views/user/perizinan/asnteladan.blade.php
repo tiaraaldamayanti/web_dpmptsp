@@ -8,17 +8,19 @@
 </head>
 <body>
     <!-- Navbar -->
- @include('layouts.navbar')
-<div class="judul-wrapper">
-    <span class="garis"></span>
-    <h2 class="judul">
-        ASN TELADAN DPMPTSP
-    </h2>
-    <span class="garis"></span>
-</div>
+    @include('layouts.navbar')
+
+    <div class="judul-wrapper">
+        <span class="garis"></span>
+        <h2 class="judul">
+            ASN TELADAN DPMPTSP
+        </h2>
+        <span class="garis"></span>
+    </div>
+
     <div class="container">
         <!-- Input Tahun -->
-        <input type="number" id="currentYear" class="year-input" value="{{ $year ?? 2023 }}">
+        <input type="number" id="currentYear" class="year-input" value="{{ $year ?? now()->year }}">
         
         <div class="slider-container">
             <div class="slides" id="slides"></div>
@@ -29,33 +31,28 @@
 
     <!-- Modal -->
     <div id="photoModal" class="modal">
-    <span class="close">&times;</span>
-    <img class="modal-content" id="modalImage">
-    <div id="caption"></div>
+        <span class="close">&times;</span>
+        <img class="modal-content" id="modalImage">
+        <div id="caption"></div>
     </div>
 
 <script>
-    // Data tahun
-    const years = [2020, 2021, 2022, 2023, 2024, 2025];
-    let currentSlideIndex = 3; // default ke index 2023
-    const initialYear = Number(document.getElementById('currentYear').value) || 2023;
-    const foundIndex = years.indexOf(initialYear);
-    if (foundIndex !== -1) currentSlideIndex = foundIndex;
+    // Data dari Laravel
+    const asnData = @json($asnByYear);
+
+    // Ambil daftar tahun
+    const years = Object.keys(asnData).map(Number).sort((a,b)=>a-b);
+    let currentSlideIndex = years.indexOf(Number(document.getElementById('currentYear').value)) || 0;
 
     function createSlide(year) {
-        const photoMap = {
-            2020: ["img/asn.png", "img/asn.png"],
-            2021: ["img/asn_teladan.jpg", "img/asn.png"],
-            2022: ["img/asn_teladan.jpg", "img/asn.png"],
-            2023: ["img/asn_teladan.jpg", "img/asn.png"],
-            2024: ["img/asn.png", "img/asn.png"],
-            2025: ["img/asn_teladan.jpg", "img/asn.png"]
-        };
-        const photos = photoMap[year] || ["img/asn.jpg", "img/asn.png"];
+        const photos = asnData[year] || [];
         return `
             <div class="slide" data-year="${year}">
-                <div class="photo"><img src="${photos[0]}" alt="Foto ${year} - 1"></div>
-                <div class="photo"><img src="${photos[1]}" alt="Foto ${year} - 2"></div>
+                ${photos.map(item => `
+                    <div class="photo">
+                        <img src="/uploads/${item.file}" alt="ASN Teladan ${year}">
+                    </div>
+                `).join('')}
             </div>
         `;
     }

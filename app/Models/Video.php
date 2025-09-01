@@ -1,22 +1,31 @@
 <?php
 
+// App\Models\Video.php
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Video extends Model
 {
     protected $table = 'video';
+    protected $fillable = ['judul', 'deskripsi', 'link_youtube', 'created_by', 'updated_by', 'deleted_by'];
 
-    protected $fillable = ['judul', 'deskripsi', 'link_youtube'];
-}
+    // Relasi ke admin pembuat
+    public function creator()
+    {
+        return $this->belongsTo(Admin::class, 'created_by');
+    }
 
-function getYoutubeId($url) {
-    // pola regex support youtu.be, embed, dan watch?v=
-    preg_match(
-        '/(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|embed)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/',
-        $url,
-        $matches
-    );
-    return $matches[1] ?? null;
+    // Relasi ke admin pengubah
+    public function updater()
+    {
+        return $this->belongsTo(Admin::class, 'updated_by');
+    }
+
+    // Relasi ke admin penghapus
+    public function deleter()
+    {
+        return $this->belongsTo(Admin::class, 'deleted_by');
+    }
 }

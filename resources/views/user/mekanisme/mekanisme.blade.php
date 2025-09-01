@@ -15,14 +15,22 @@
         </div>
 
         <!-- Mekanisme -->
-         <div class="nav-mekanisme">
+        <div class="nav-mekanisme">
             <span class="garis-kiri"></span>
             <span class="mekanisme-text">Mekanisme</span>
             <span class="garis-kanan"></span>
         </div>
         <div class="box">
             <div class="gambar-alur">
-                <img src="{{ asset('img/mekanisme.png') }}" alt="Alur Pengaduan">
+                @if($mekanisme->isNotEmpty())
+                    @foreach($mekanisme as $item)
+                        @if(Str::endsWith(strtolower($item->file), ['.jpg','.jpeg','.png']))
+                            <img src="{{ asset('storage/'.$item->file) }}" alt="Alur Pengaduan">
+                        @endif
+                    @endforeach
+                @else
+                    <img src="{{ asset('img/mekanisme.png') }}" alt="Alur Pengaduan">
+                @endif
             </div>
         </div>
 
@@ -34,22 +42,35 @@
         </div>
         <div class="box">
             <div class="sarana-box">
-                <p>Surat elektronik: dpmptsp@cimahikota.go.id</p>
-                <p>Whatsapp: 082121374676 (Bid. Penanaman Modal)</p>
-                <p>Whatsapp: 087812003030 (Bid. Pembangunan)</p>
-                <p>Whatsapp: 082130122060 (Bid.Perekonomian)</p>
+                @forelse($sarana as $item)
+                    <p>{{ $item->jenis }}: {{ $item->deskripsi }}</p>
+                @empty
+                    <p class="text-muted">Belum ada sarana pengaduan</p>
+                @endforelse
             </div>
         </div>
 
         <!-- Jangka Waktu Penyelesaian -->
-         <div class="nav-mekanisme">
+        <div class="nav-mekanisme">
             <span class="garis-kiri"></span>
             <span class="mekanisme-text">Jangka Waktu Penyelesaian</span>
             <span class="garis-kanan"></span>
         </div>
         <div class="box">
             <div class="gambar-jangka-waktu">
-                <img src="{{ asset('img/JangkaWaktu.png') }}" alt="Alur Jangka Waktu Penyelesaian">
+                @forelse($jangka as $item)
+                    @if(Str::endsWith(strtolower($item->file), ['.jpg','.jpeg','.png']))
+                        <img src="{{ asset('storage/'.$item->file) }}" 
+                             alt="Alur Jangka Waktu Penyelesaian" 
+                             class="img-fluid rounded" 
+                             style="max-height: 55vh;">
+                    @else
+                        <iframe src="{{ asset('storage/'.$item->file) }}" 
+                                style="width: 100%; height: 55vh;" frameborder="0"></iframe>
+                    @endif
+                @empty
+                    <img src="{{ asset('img/JangkaWaktu.png') }}" alt="Alur Jangka Waktu Penyelesaian">
+                @endforelse
             </div>
         </div>
     </div>

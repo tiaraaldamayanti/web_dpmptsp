@@ -9,34 +9,93 @@
   </a>
 </div>
 
-<div class="card mx-auto" style="max-width: 640px; width: 100%;">
+<div class="card mx-auto form-card">
   <div class="card-header bg-primary text-white py-2">
     Form Tambah Galeri
   </div>
-  <div class="card-body" style="max-height: 67vh; overflow-y: auto;">
+  <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
     <form action="{{ route('admin.galeri.store') }}" method="POST" enctype="multipart/form-data">
       @csrf
 
       <div class="mb-3">
-        <label for="judul" class="form-label">Judul Galeri</label>
-        <input type="text" class="form-control" id="judul" name="judul" required>
+        <label class="form-label">Judul Galeri</label>
+        <input type="text" name="judul" class="form-control @error('judul') is-invalid @enderror"
+               value="{{ old('judul') }}" required>
+        @error('judul')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="mb-3">
-        <label for="tanggal" class="form-label">Tanggal</label>
-        <input type="date" class="form-control" id="tanggal" name="tanggal" required>
+        <label class="form-label">Deskripsi</label>
+        <textarea id="deskripsiGaleri" name="deskripsi" class="form-control @error('deskripsi') is-invalid @enderror" rows="4">{{ old('deskripsi') }}</textarea>
+        @error('deskripsi')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
+      </div>
+
+      {{-- Tambahan input tanggal kegiatan --}}
+      <div class="mb-3">
+        <label class="form-label">Tanggal Kegiatan</label>
+        <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
+               value="{{ old('tanggal') }}">
+        @error('tanggal')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="mb-3">
-        <label for="foto" class="form-label">Upload Foto</label>
-        <input type="file" class="form-control" id="foto" name="foto" required>
+        <label class="form-label">Upload Foto</label>
+        <input type="file" name="foto" class="form-control @error('foto') is-invalid @enderror" accept="image/*" required>
+        <small class="text-muted">Ukuran maksimal 1MB. Format: JPG, JPEG, PNG, GIF</small>
+        @error('foto')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-outline-primary">Simpan</button>
+        <button type="submit" class="btn btn-primary">Simpan</button>
         <a href="{{ route('admin.galeri.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
   </div>
 </div>
+
+{{-- CSS konsisten --}}
+<style>
+  .form-card {
+    width: 100% !important;
+    max-width: 440px !important; /* HP */
+  }
+
+  @media (min-width: 768px) {
+    .form-card {
+      max-width: 720px !important; /* Tablet */
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .form-card {
+      max-width: 1000px !important; /* Desktop */
+    }
+  }
+</style>
+
+{{-- CKEditor 5 --}}
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let editor;
+    ClassicEditor
+        .create(document.querySelector('#deskripsiGaleri'))
+        .then(newEditor => {
+            editor = newEditor;
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function() {
+                document.querySelector('#deskripsiGaleri').value = editor.getData();
+            });
+        })
+        .catch(error => console.error(error));
+});
+</script>
 @endsection

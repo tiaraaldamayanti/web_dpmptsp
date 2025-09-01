@@ -21,6 +21,10 @@
       <div class="mb-3">
         <label for="file" class="form-label">Upload File Baru (Opsional)</label>
         <input type="file" class="form-control" id="file" name="file">
+                      <small class="text-muted">Ukuran maksimal 2MB. Format: JPG, JPEG, PNG, PDF.</small>
+        @error('file')
+          <small class="text-danger">{{ $message }}</small>
+        @enderror
         @if($maklumat->file)
           <small>File saat ini: 
             <a href="{{ asset('uploads/' . $maklumat->file) }}" target="_blank">Lihat</a>

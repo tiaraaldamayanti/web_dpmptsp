@@ -83,6 +83,20 @@ body {
     margin: 0;
 }
 
+.card-content .tanggal {
+    font-size: 12px;
+    color: #777;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.card-content .tanggal i {
+    font-size: 12px;
+    color: #999;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .judul-wrapper {

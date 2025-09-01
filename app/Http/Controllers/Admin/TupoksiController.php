@@ -5,15 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Tupoksi;
-use Illuminate\Support\Facades\Storage;
 
 class TupoksiController extends Controller
 {
     public function index()
-{
-    $tupoksi = Tupoksi::all(); // ambil semua data tupoksi
-    return view('admin.tupoksi.index', compact('tupoksi'));
-}
+    {
+        $tupoksi = Tupoksi::all(); 
+        return view('admin.tupoksi.index', compact('tupoksi'));
+    }
 
     public function create()
     {
@@ -23,74 +22,73 @@ class TupoksiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
-            'file' => 'nullable|mimes:pdf,doc,docx,xls,xlsx|max:2048',
+            'judul'     => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'file'      => 'required|mimes:pdf,doc,docx|max:2048',
+        ], [
+            'file.required' => 'File harus diunggah.',
+            'file.mimes'    => 'Format file harus PDF atau DOC/DOCX.',
+            'file.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
-        $data = [
-            'judul' => $request->judul,
-            'deskripsi' => $request->deskripsi,
-        ];
-
-        // Upload file jika ada
+        $filename = null;
         if ($request->hasFile('file')) {
-            $file = $request->file('file');
-            $filePath = $file->store('tupoksi', 'public');
-            $data['file'] = $filePath;
+            $filename = time() . '_' . $request->file('file')->getClientOriginalName();
+            $request->file('file')->move(public_path('uploads'), $filename);
         }
 
-        Tupoksi::create($data);
+        Tupoksi::create([
+            'judul'     => $request->judul,
+            'deskripsi' => $request->deskripsi,
+            'file'      => $filename,
+        ]);
 
         return redirect()->route('admin.tupoksi.index')->with('success', 'Tupoksi berhasil ditambahkan.');
     }
 
-    public function edit($id)
-{
-    $tupoksi = Tupoksi::findOrFail($id);
-    return view('admin.tupoksi.edit', compact('tupoksi'));
-}
+    public function edit(Tupoksi $tupoksi)
+    {
+        return view('admin.tupoksi.edit', compact('tupoksi'));
+    }
 
-public function update(Request $request, $id)
-{
-    $request->validate([
-        'judul' => 'required|string|max:255',
-        'deskripsi' => 'nullable|string',
-        'file' => 'nullable|mimes:pdf,doc,docx,xls,xlsx|max:2048',
-    ]);
+    public function update(Request $request, Tupoksi $tupoksi)
+    {
+        $request->validate([
+            'judul'     => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'file'      => 'nullable|mimes:pdf,doc,docx|max:2048',
+        ], [
+            'file.mimes' => 'Format file harus PDF atau DOC/DOCX.',
+            'file.max'   => 'Ukuran file maksimal 2MB.',
+        ]);
 
-    $tupoksi = Tupoksi::findOrFail($id);
+        if ($request->hasFile('file')) {
+            // Hapus file lama jika ada
+            if ($tupoksi->file && file_exists(public_path('uploads'.$tupoksi->file))) {
+                unlink(public_path('uploads'.$tupoksi->file));
+            }
 
-    $data = [
-        'judul' => $request->judul,
-        'deskripsi' => $request->deskripsi,
-    ];
-
-    if ($request->hasFile('file')) {
-        if ($tupoksi->file && Storage::disk('public')->exists($tupoksi->file)) {
-            Storage::disk('public')->delete($tupoksi->file);
+            // Simpan file baru
+            $filename = time() . '_' . $request->file('file')->getClientOriginalName();
+            $request->file('file')->move(public_path('uploads'), $filename);
+            $tupoksi->file = $filename;
         }
-        $filePath = $request->file('file')->store('tupoksi', 'public');
-        $data['file'] = $filePath;
+
+        $tupoksi->judul = $request->judul;
+        $tupoksi->deskripsi = $request->deskripsi;
+        $tupoksi->save();
+
+        return redirect()->route('admin.tupoksi.index')->with('success', 'Tupoksi berhasil diperbarui.');
     }
 
-    $tupoksi->update($data);
+    public function destroy(Tupoksi $tupoksi)
+    {
+        if ($tupoksi->file && file_exists(public_path('uploads/'.$tupoksi->file))) {
+            unlink(public_path('uploads/'.$tupoksi->file));
+        }
 
-    return redirect()->route('admin.tupoksi.index')->with('success', 'Tupoksi berhasil diperbarui.');
-}
+        $tupoksi->delete();
 
-public function destroy($id)
-{
-    $tupoksi = Tupoksi::findOrFail($id);
-
-    // Hapus file jika ada
-    if ($tupoksi->file && \Storage::disk('public')->exists($tupoksi->file)) {
-        \Storage::disk('public')->delete($tupoksi->file);
+        return redirect()->route('admin.tupoksi.index')->with('success', 'Tupoksi berhasil dihapus.');
     }
-
-    $tupoksi->delete();
-
-    return redirect()->route('admin.tupoksi.index')->with('success', 'Tupoksi berhasil dihapus.');
-}
-
 }

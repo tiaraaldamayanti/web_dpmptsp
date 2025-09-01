@@ -15,6 +15,12 @@ class AsnTeladanController extends Controller
         return view('admin.asn_teladan.index', compact('asnByYear'));
     }
 
+    public function userIndex()
+{
+    $asnByYear = \App\Models\AsnTeladan::orderBy('tahun', 'asc')->get()->groupBy('tahun');
+    return view('user.perizinan.asnteladan', compact('asnByYear'));
+}
+
     public function create()
     {
         return view('admin.asn_teladan.create');
@@ -24,7 +30,11 @@ class AsnTeladanController extends Controller
     {
         $request->validate([
             'tahun' => 'required|integer',
-            'file' => 'required|image|mimes:jpg,jpeg,png|max:2048',
+            'file'  => 'required|image|mimes:jpg,jpeg,png|max:4096',
+        ], [
+            'file.image' => 'File harus berupa gambar.',
+            'file.mimes' => 'Format gambar harus JPG atau PNG.',
+            'file.max'   => 'Ukuran gambar maksimal 4MB.',
         ]);
 
         $filename = time() . '.' . $request->file->extension();
@@ -48,7 +58,11 @@ class AsnTeladanController extends Controller
     {
         $request->validate([
             'tahun' => 'required|integer',
-            'file' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'file'  => 'nullable|image|mimes:jpg,jpeg,png|max:4096',
+        ], [
+            'file.image' => 'File harus berupa gambar.',
+            'file.mimes' => 'Format gambar harus JPG atau PNG.',
+            'file.max'   => 'Ukuran gambar maksimal 4MB.',
         ]);
 
         $data = ['tahun' => $request->tahun];

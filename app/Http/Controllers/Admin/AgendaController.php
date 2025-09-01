@@ -8,59 +8,73 @@ use App\Models\Agenda;
 
 class AgendaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    public function index(Request $request)
+    {
+        $agendas = Agenda::latest()->get();
+        $perPage = $request->input('perPage', 10);
+        $agendas = Agenda::with(['creator', 'updater', 'deleter'])
+                        ->latest()
+                        ->paginate($perPage);
 
-public function index()
-{
-    $agendas = Agenda::latest()->get();
-    return view('admin.agenda.index', compact('agendas'));
-}
+        return view('admin.agenda.index', compact('agendas'));
+    }
 
-public function create()
-{
-    return view('admin.agenda.create');
-}
+    public function create()
+    {
+        return view('admin.agenda.create');
+    }
 
-public function edit(Agenda $agenda)
-{
-    return view('admin.agenda.edit', compact('agenda'));
-}
+    public function store(Request $request)
+    {
+        $request->validate([
+            'judul'   => 'required|string|max:255',
+            'isi'     => 'required|string',
+            'tanggal' => 'required|date',
+        ]);
 
-public function update(Request $request, Agenda $agenda)
-{
-    $request->validate([
-        'judul' => 'required|string|max:255',
-        'isi' => 'required|string',
-        'tanggal' => 'required|date',
-    ]);
+        Agenda::create([
+            'judul'      => $request->judul,
+            'isi'        => $request->isi,
+            'tanggal'    => $request->tanggal,
+            'created_by' => auth('admin')->id(), // ✅ pakai guard admin
+        ]);
 
-    $agenda->update($request->only(['judul', 'isi', 'tanggal']));
+        return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil ditambahkan.');
+    }
 
-    return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil diperbarui.');
-}
+    public function edit(Agenda $agenda)
+    {
+        return view('admin.agenda.edit', compact('agenda'));
+    }
 
+    public function update(Request $request, Agenda $agenda)
+    {
+        $request->validate([
+            'judul'   => 'required|string|max:255',
+            'isi'     => 'required|string',
+            'tanggal' => 'required|date',
+        ]);
 
-public function store(Request $request)
-{
-    $request->validate([
-        'judul' => 'required',
-        'isi' => 'required',
-        'tanggal' => 'required|date',
-    ]);
+        $agenda->update([
+            'judul'      => $request->judul,
+            'isi'        => $request->isi,
+            'tanggal'    => $request->tanggal,
+            'updated_by' => auth('admin')->id(), // ✅ pakai guard admin
+        ]);
 
-    Agenda::create($request->all());
+        return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil diperbarui.');
+    }
 
-    return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil ditambahkan.');
-}
+    public function destroy(Agenda $agenda)
+    {
+        $agenda->update([
+            'deleted_by' => auth('admin')->id(), // ✅ pakai guard admin
+        ]);
 
-public function destroy(Agenda $agenda)
-{
-    $agenda->delete();
+        $agenda->delete();
 
-    return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil dihapus.');
-}
+        return redirect()->route('admin.agenda.index')->with('success', 'Agenda berhasil dihapus.');
+    }
 
 
 }

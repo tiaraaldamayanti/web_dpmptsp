@@ -22,6 +22,7 @@ body {
   height: 100%;
   background: rgba(0,0,0,0.6);
   z-index: 9999;
+  display: flex;
   justify-content: center;
   align-items: center;
 }
@@ -31,10 +32,20 @@ body {
   position: relative;
   background: #fff;
   padding: 15px;
-  max-width: 600px;
+  width: 650px;          /* Lebar tetap container */
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
   animation: fadeIn 0.5s ease-in-out;
+  text-align: center;    /* Biar isi tengah */
+}
+
+/* Gambar di popup */
+.popup-img {
+  width: 600px;          /* Lebar gambar tetap */
+  height: auto;          /* Proporsional */
+  display: block;
+  margin: 0 auto;        /* Tengah */
+  border-radius: 6px;
 }
 
 /* Header */
@@ -903,6 +914,7 @@ body {
 .video-date {
   font-size: 12px;
   opacity: 0.9;
+  color: #FFD700;
 }
 
 /* Statistics Section */

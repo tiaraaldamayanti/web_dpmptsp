@@ -29,6 +29,10 @@
       <div class="mb-3">
         <label for="file" class="form-label">Upload File Baru (Opsional)</label>
         <input type="file" class="form-control" id="file" name="file">
+        <small class="text-muted">Kosongkan jika tidak ingin mengganti. Ukuran maksimal 2MB. Format: JPG, JPEG, PNG, PDF</small>
+        @error('file')
+            <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">

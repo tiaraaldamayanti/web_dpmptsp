@@ -5,12 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Galeri;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class GaleriController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $galeri = Galeri::latest()->get();
+        $perPage = $request->input('perPage', 10);
+
+        $galeri = Galeri::with(['creator', 'updater', 'deleter'])
+                        ->latest()
+                        ->paginate($perPage);
+
         return view('admin.galeri.index', compact('galeri'));
     }
 
@@ -22,60 +29,94 @@ class GaleriController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'tanggal' => 'required|date',
-            'foto' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+            'judul'     => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'tanggal'   => 'nullable|date', // opsional, bisa kosong → fallback created_at
+            'foto'      => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->only(['judul', 'tanggal']);
+        $data = $request->only(['judul', 'deskripsi', 'tanggal']);
+        $data['created_by'] = Auth::guard('admin')->id();
 
         if ($request->hasFile('foto')) {
-            $filename = time() . '.' . $request->foto->extension();
-            $request->foto->move(public_path('uploads'), $filename);
-            $data['foto'] = $filename;
+            $data['foto'] = $request->file('foto')->store('galeri', 'public');
         }
 
         Galeri::create($data);
+
         return redirect()->route('admin.galeri.index')->with('success', 'Data galeri berhasil ditambahkan.');
     }
 
-    public function edit(Galeri $galeri)
+    public function edit($id)
     {
+        $galeri = Galeri::findOrFail($id);
         return view('admin.galeri.edit', compact('galeri'));
     }
 
-    public function update(Request $request, Galeri $galeri)
+    public function update(Request $request, $id)
     {
+        $galeri = Galeri::findOrFail($id);
+
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'tanggal' => 'required|date',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            'judul'     => 'required|string|max:255',
+            'deskripsi' => 'nullable|string',
+            'tanggal'   => 'nullable|date',
+            'foto'      => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        $data = $request->only(['judul', 'tanggal']);
+        $data = $request->only(['judul', 'deskripsi', 'tanggal']);
+        $data['updated_by'] = Auth::guard('admin')->id();
 
         if ($request->hasFile('foto')) {
-            if ($galeri->foto && file_exists(public_path('uploads/' . $galeri->foto))) {
-                unlink(public_path('uploads/' . $galeri->foto));
+            if ($galeri->foto && Storage::disk('public')->exists($galeri->foto)) {
+                Storage::disk('public')->delete($galeri->foto);
             }
-
-            $filename = time() . '.' . $request->foto->extension();
-            $request->foto->move(public_path('uploads'), $filename);
-            $data['foto'] = $filename;
+            $data['foto'] = $request->file('foto')->store('galeri', 'public');
         }
 
         $galeri->update($data);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Data galeri berhasil diperbarui.');
+        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil diperbarui.');
     }
 
-    public function destroy(Galeri $galeri)
+    public function destroy($id)
     {
-        if ($galeri->foto && file_exists(public_path('uploads/' . $galeri->foto))) {
-            unlink(public_path('uploads/' . $galeri->foto));
+        $galeri = Galeri::findOrFail($id);
+
+        $galeri->deleted_by = Auth::guard('admin')->id();
+        $galeri->save();
+
+        if ($galeri->foto && Storage::disk('public')->exists($galeri->foto)) {
+            Storage::disk('public')->delete($galeri->foto);
         }
 
         $galeri->delete();
-        return back()->with('success', 'Data galeri berhasil dihapus.');
+
+        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil dihapus.');
+    }
+
+    /**
+     * Tampilkan galeri untuk user (foto + tanggal)
+     */
+    public function showUser()
+    {
+        $galeri = Galeri::latest()->get();
+
+        // Buat array JS untuk Blade
+        $galeriJs = $galeri->map(function ($item) {
+            return [
+                'judul'   => $item->judul,
+                'foto'    => $item->foto
+                                ? asset('storage/' . $item->foto)
+                                : asset('img/no-image.png'),
+                'tanggal' => $item->tanggal
+                                ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y')
+                                : ($item->created_at
+                                    ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i')
+                                    : '-'),
+            ];
+        });
+
+        return view('user.index', compact('galeri', 'galeriJs'));
     }
 }

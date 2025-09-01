@@ -9,21 +9,79 @@
   </a>
 </div>
 
-<div class="d-flex justify-content-center">
-  <div class="card p-4" style="width: 600px; max-width: 100%;">
+<div class="card mx-auto form-card">
+  <div class="card-header bg-primary text-white py-2">
+    Form Tambah Jenis Layanan
+  </div>
+  <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
       <form action="{{ route('admin.jenis_layanan.store') }}" method="POST">
           @csrf
+
           <div class="mb-3">
               <label class="form-label">Nama Jenis Layanan</label>
-              <input type="text" name="nama" class="form-control" required>
+              <input type="text" name="nama" class="form-control @error('nama') is-invalid @enderror" value="{{ old('nama') }}" required>
+              @error('nama')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+              @enderror
           </div>
+
           <div class="mb-3">
               <label class="form-label">Deskripsi</label>
-              <textarea name="deskripsi" class="form-control" rows="3"></textarea>
+              <textarea id="deskripsiLayanan" name="deskripsi" class="form-control @error('deskripsi') is-invalid @enderror" rows="4">{{ old('deskripsi') }}</textarea>
+              @error('deskripsi')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+              @enderror
           </div>
-          <button type="submit" class="btn btn-primary">Simpan</button>
-          <a href="{{ route('admin.jenis_layanan.index') }}" class="btn btn-secondary">Batal</a>
+
+          <div class="d-flex justify-content-between">
+              <button type="submit" class="btn btn-primary">Simpan</button>
+              <a href="{{ route('admin.jenis_layanan.index') }}" class="btn btn-secondary">Batal</a>
+          </div>
       </form>
   </div>
 </div>
+
+{{-- CSS konsisten --}}
+<style>
+  .form-card {
+    width: 100% !important;
+    max-width: 440px !important; /* HP */
+  }
+
+  @media (min-width: 768px) {
+    .form-card {
+      max-width: 720px !important; /* Tablet */
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .form-card {
+      max-width: 1000px !important; /* Desktop */
+    }
+  }
+</style>
+
+{{-- CKEditor --}}
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let editor;
+    ClassicEditor
+        .create(document.querySelector('#deskripsiLayanan'))
+        .then(newEditor => {
+            editor = newEditor;
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                const data = editor.getData();
+                if (data.trim() === '') {
+                    e.preventDefault();
+                    alert('Deskripsi wajib diisi!');
+                    return false;
+                }
+                document.querySelector('#deskripsiLayanan').value = data;
+            });
+        })
+        .catch(error => console.error(error));
+});
+</script>
 @endsection

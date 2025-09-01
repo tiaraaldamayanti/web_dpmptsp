@@ -73,6 +73,7 @@ body {
 .accordion-body {
     padding: 15px 20px;
     background: #fff;
+    text-align: justify;
     border: 1px solid #ccc;
     border-top: none;
     display: none;
@@ -80,6 +81,19 @@ body {
     line-height: 1.6;
     font-size: 14px;
 }
+
+
+.accordion-body ol {
+    list-style-position: outside;
+    padding-left: 25px; /* atur jarak angka dengan teks */
+    margin-left: 5px;
+}
+
+.accordion-body ol li {
+    text-align: justify;   /* biar teks rata kanan kiri */
+    margin-bottom: 6px;    /* jarak antar item */
+}
+
 
 @media (max-width: 768px) {
     .judul-wrapper {

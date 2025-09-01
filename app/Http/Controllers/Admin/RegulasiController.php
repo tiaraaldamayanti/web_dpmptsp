@@ -8,9 +8,11 @@ use Illuminate\Http\Request;
 
 class RegulasiController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $regulasi = Regulasi::latest()->get();
+        $perPage  = $request->input('perPage', 10); // default 10
+        $regulasi = Regulasi::orderBy('id', 'desc')->paginate($perPage);
+
         return view('admin.regulasi.index', compact('regulasi'));
     }
 
@@ -22,24 +24,28 @@ class RegulasiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'tentang' => 'required',
-            'deskripsi' => 'nullable',
-            'file' => 'nullable|mimes:pdf|max:2048',
+            'tentang'   => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'file'      => 'nullable|mimes:pdf|max:2048',
+        ], [
+            'file.mimes' => 'File harus berupa PDF.',
+            'file.max'   => 'Ukuran file maksimal 2MB.',
         ]);
 
         $filename = null;
         if ($request->hasFile('file')) {
             $filename = time().'_'.$request->file('file')->getClientOriginalName();
-            $request->file('file')->move(public_path('uploads'), $filename);
+            $request->file('file')->move(public_path('uploads/regulasi'), $filename);
         }
 
         Regulasi::create([
-            'tentang' => $request->tentang,
+            'tentang'   => $request->tentang,
             'deskripsi' => $request->deskripsi,
-            'file' => $filename
+            'file'      => $filename
         ]);
 
-        return redirect()->route('admin.regulasi.index')->with('success', 'Data regulasi berhasil ditambahkan.');
+        return redirect()->route('admin.regulasi.index')
+                         ->with('success', 'Data regulasi berhasil ditambahkan.');
     }
 
     public function edit(Regulasi $regulasi)
@@ -47,41 +53,43 @@ class RegulasiController extends Controller
         return view('admin.regulasi.edit', compact('regulasi'));
     }
 
-public function update(Request $request, Regulasi $regulasi)
-{
-    $request->validate([
-        'tentang' => 'required|string|max:255',
-        'deskripsi' => 'required|string',
-        'file' => 'nullable|file|mimes:pdf|max:2048',
-    ]);
+    public function update(Request $request, Regulasi $regulasi)
+    {
+        $request->validate([
+            'tentang'   => 'required|string|max:255',
+            'deskripsi' => 'required|string',
+            'file'      => 'nullable|mimes:pdf|max:2048',
+        ], [
+            'file.mimes' => 'File harus berupa PDF.',
+            'file.max'   => 'Ukuran file maksimal 2MB.',
+        ]);
 
-    // Update data teks dulu
-    $regulasi->tentang = $request->tentang;
-    $regulasi->deskripsi = $request->deskripsi;
+        $regulasi->tentang   = $request->tentang;
+        $regulasi->deskripsi = $request->deskripsi;
 
-    // Cek jika ada file baru diupload
-    if ($request->hasFile('file')) {
-        // Hapus file lama jika ada
+        if ($request->hasFile('file')) {
+            // hapus file lama
+            if ($regulasi->file && file_exists(public_path('uploads/regulasi/'.$regulasi->file))) {
+                unlink(public_path('uploads/regulasi/'.$regulasi->file));
+            }
+
+            $filename = time().'_'.$request->file('file')->getClientOriginalName();
+            $request->file('file')->move(public_path('uploads/regulasi'), $filename);
+            $regulasi->file = $filename;
+        }
+
+        $regulasi->save();
+
+        return redirect()->route('admin.regulasi.index')
+                         ->with('success', 'Regulasi berhasil diperbarui.');
+    }
+
+    public function destroy(Regulasi $regulasi)
+    {
         if ($regulasi->file && file_exists(public_path('uploads/regulasi/'.$regulasi->file))) {
             unlink(public_path('uploads/regulasi/'.$regulasi->file));
         }
 
-        // Simpan file baru
-        $filename = time().'.'.$request->file->extension();
-        $request->file->move(public_path('uploads/regulasi'), $filename);
-        $regulasi->file = $filename;
-    }
-
-    $regulasi->save();
-
-    return redirect()->route('admin.regulasi.index')->with('success', 'Regulasi berhasil diperbarui.');
-}
-
-    public function destroy(Regulasi $regulasi)
-    {
-        if ($regulasi->file && file_exists(public_path('uploads/'.$regulasi->file))) {
-            unlink(public_path('uploads/'.$regulasi->file));
-        }
         $regulasi->delete();
         return back()->with('success', 'Data regulasi berhasil dihapus.');
     }

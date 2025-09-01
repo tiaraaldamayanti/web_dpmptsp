@@ -5,16 +5,23 @@
 @section('content')
 <h3 class="section-title mb-3">Standar Pelayanan (SP) & SOP</h3>
 
-<div class="d-flex justify-content-end align-items-center mb-3">
-    {{-- Kolom pencarian kecil --}}
-    <div class="input-group input-group-sm me-2" style="width: 200px;">
-        <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
-        <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <label for="perPage" class="mb-0">Tampilkan:</label>
+        <input type="number" name="perPage" id="perPage" class="form-control form-control-sm"
+               value="{{ request('perPage', 10) }}" min="1" style="width: 80px;">
+        <button type="submit" class="btn btn-sm btn-primary">Terapkan</button>
+    </form>
 
-    <a href="{{ route('admin.sop.create') }}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus me-1"></i> Tambah Data
-    </a>
+    <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <div class="input-group input-group-sm" style="width: 200px;">
+            <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
+        </div>
+        <a href="{{ route('admin.sop.create') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> Tambah
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -26,59 +33,99 @@
         <table class="table table-bordered table-hover align-middle text-center" id="sopTable">
             <thead class="table-primary">
                 <tr>
-                    <th width="50">No</th>
+                    <th style="width: 10%; white-space: nowrap;">No</th>
                     <th>Tentang</th>
-                    <th>Deskripsi</th>
+                    <th>Deskripsi Singkat</th>
                     <th>File</th>
-                    <th width="150">Aksi</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($sop as $index => $item)
-                <tr>
-                    <td>{{ $index + 1 }}</td>
-                    <td class="text-start">{{ $item->tentang }}</td>
-                    <td class="text-start">{{ $item->deskripsi }}</td>
-                    <td>
-                        @if($item->file)
-                            <a href="{{ asset('uploads/'.$item->file) }}" 
-                               class="btn btn-sm btn-success" download>
-                               <i class="fas fa-download me-1"></i> Unduh
-                            </a>
-                        @else
-                            <span class="text-muted">Tidak ada file</span>
-                        @endif
-                    </td>
-                    <td>
-                        <div class="d-flex justify-content-center gap-1">
-                            <a href="{{ route('admin.sop.edit', $item->id) }}" 
-                               class="btn btn-warning btn-sm">
-                               <i class="fas fa-edit"></i>
-                            </a>
-                            <form action="{{ route('admin.sop.destroy', $item->id) }}" 
-                                  method="POST" 
-                                  onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">
-                                    <i class="fas fa-trash"></i>
+                    <tr>
+                        <td style="width: 1%; white-space: nowrap;">
+                            {{ ($sop->currentPage() - 1) * $sop->perPage() + $index + 1 }}
+                        </td>
+                        <td class="text-center">{{ $item->tentang }}</td>
+                        <td class="text-start">{!! \Illuminate\Support\Str::limit($item->deskripsi, 100, '...') !!}</td>
+                        <td>
+                            @if($item->file)
+                                <a href="{{ asset('uploads/sop/'.$item->file) }}" 
+                                   class="btn btn-success btn-sm" target="_blank" download>
+                                   <i class="fas fa-download me-1"></i> Unduh
+                                </a>
+                            @else
+                                <span class="text-muted">Tidak ada file</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <button type="button" class="btn btn-primary btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalSop{{ $item->id }}">
+                                    <i class="fas fa-eye"></i>
                                 </button>
-                            </form>
+                                <a href="{{ route('admin.sop.edit', $item->id) }}" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ route('admin.sop.destroy', $item->id) }}" 
+                                      method="POST" 
+                                      onsubmit="return confirm('Yakin ingin menghapus data ini?')"
+                                      class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Modal SOP -->
+                    <div class="modal fade" id="modalSop{{ $item->id }}" tabindex="-1"
+                         aria-labelledby="modalSopLabel{{ $item->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 700px;">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalSopLabel{{ $item->id }}">
+                                        {{ $item->tentang }}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                                    <div class="mb-3">{!! $item->deskripsi !!}</div>
+                                    @if($item->file)
+                                        <p><strong>File SOP:</strong></p>
+                                        <iframe src="{{ asset('uploads/sop/'.$item->file) }}" 
+                                                style="width:100%; height:400px;" frameborder="0"></iframe>
+                                    @else
+                                        <p class="text-muted">Tidak ada file terlampir.</p>
+                                    @endif
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
                         </div>
-                    </td>
-                </tr>
+                    </div>
+
                 @empty
-                <tr>
-                    <td colspan="5" class="text-center text-muted">
-                        Belum ada data SOP.
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">Belum ada data SOP.</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
 
-{{-- Script pencarian sederhana --}}
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-3">
+    {{ $sop->withQueryString()->links() }}
+</div>
+
 <script>
 document.getElementById('searchInput').addEventListener('keyup', function() {
     const filter = this.value.toLowerCase();

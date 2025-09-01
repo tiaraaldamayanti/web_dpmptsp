@@ -19,7 +19,10 @@
 
       <div class="mb-3">
         <label for="file" class="form-label">Upload Foto/File</label>
-        <input type="file" class="form-control" id="file" name="file" required>
+        <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file" required>
+        @error('file')
+          <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">

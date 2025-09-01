@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit Jangka Waktu Penyelesaian - Admin DPMPTSP Cimahi')
+@section('title', 'Edit Jangka Waktu Penyelesaian')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -12,7 +12,6 @@
 <div class="card mx-auto" style="max-width: 440px; width: 100%;">
   <div class="card-header bg-warning text-white py-2">
     Form Edit Jangka Waktu Penyelesaian
-  </a>
   </div>
   <div class="card-body" style="max-height: 65vh; overflow-y: auto;">
     <form action="{{ route('admin.pengaduan.jangka.update', $jangka->id) }}" method="POST" enctype="multipart/form-data">
@@ -29,7 +28,10 @@
 
       <div class="mb-3">
         <label for="file" class="form-label">Upload File Baru (Opsional)</label>
-        <input type="file" class="form-control" id="file" name="file">
+        <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file">
+        @error('file')
+          <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
       </div>
 
       <div class="d-flex justify-content-between">

@@ -5,16 +5,25 @@
 @section('content')
 <h3 class="section-title mb-3">Manajemen Jenis Layanan</h3>
 
-<div class="d-flex justify-content-end align-items-center mb-3">
-    {{-- Kolom pencarian kecil --}}
-    <div class="input-group input-group-sm me-2" style="width: 200px;">
-        <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
-        <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <!-- Left: Data per page -->
+    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <label for="perPage" class="mb-0">Tampilkan:</label>
+        <input type="number" name="perPage" id="perPage" class="form-control form-control-sm" 
+               value="{{ request('perPage', 10) }}" min="1" style="width: 80px;">
+        <button type="submit" class="btn btn-sm btn-primary">Terapkan</button>
+    </form>
 
-    <a href="{{ route('admin.jenis_layanan.create') }}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus me-1"></i> Tambah Data
-    </a>
+    <!-- Right: Search & Tambah -->
+    <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <div class="input-group input-group-sm" style="width: 200px;">
+            <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
+        </div>
+        <a href="{{ route('admin.jenis_layanan.create') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> Tambah Data
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -29,32 +38,63 @@
                     <th style="width: 50px">No</th>
                     <th>Nama Jenis Layanan</th>
                     <th>Deskripsi</th>
-                    <th style="width: 120px">Aksi</th>
+                    <th >Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($layanan as $index => $item)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ ($layanan->currentPage() - 1) * $layanan->perPage() + $index + 1 }}</td>
                         <td class="text-start">{{ $item->nama }}</td>
-                        <td class="text-start">{{ $item->deskripsi ?? '-' }}</td>
+                        <td class="text-start">{!! \Illuminate\Support\Str::limit($item->deskripsi, 80, '...') !!}</td>
                         <td>
-                            <div class="d-flex justify-content-center gap-1">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <!-- Tombol lihat -->
+                                <button type="button" 
+                                        class="btn btn-primary btn-sm"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalLayanan{{ $item->id }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                                 <a href="{{ route('admin.jenis_layanan.edit', $item->id) }}" 
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <form action="{{ route('admin.jenis_layanan.destroy', $item->id) }}" 
                                       method="POST" 
-                                      onsubmit="return confirm('Yakin ingin menghapus?')">
+                                      onsubmit="return confirm('Yakin ingin menghapus?')"
+                                      class="d-inline">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-danger">
+                                    <button class="btn btn-danger btn-sm">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
                             </div>
                         </td>
                     </tr>
+
+                    <!-- Modal Lihat Deskripsi -->
+                    <div class="modal fade" id="modalLayanan{{ $item->id }}" tabindex="-1" 
+                         aria-labelledby="modalLayananLabel{{ $item->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-md modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalLayananLabel{{ $item->id }}">
+                                        {{ $item->nama }}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body" style="max-height: 50vh; overflow-y: auto;">
+                                    <p class="text-justify" style="word-break: break-word;">
+                                        {!! $item->deskripsi !!}
+                                    </p>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 @empty
                     <tr>
                         <td colspan="4" class="text-center text-muted">Belum ada jenis layanan.</td>
@@ -65,7 +105,11 @@
     </div>
 </div>
 
-{{-- Script pencarian sederhana --}}
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-3">
+    {{ $layanan->withQueryString()->links() }}
+</div>
+
 <script>
 document.getElementById('searchInput').addEventListener('keyup', function() {
     const filter = this.value.toLowerCase();

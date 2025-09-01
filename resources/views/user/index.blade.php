@@ -62,11 +62,10 @@
       <span class="popup-close">&times;</span>
     </div>
     <div class="popup-body">
-      <img src="{{ asset('img/1.png') }}" alt="Promo" class="popup-img">
+      <img src="{{ asset('img/maklumat.jpg') }}" alt="Promo" class="popup-img">
     </div>
   </div>
 </div>
-
 
   <!-- Hero Section -->
   <section class="hero">
@@ -152,7 +151,8 @@
         <div class="info-list">
           @forelse($pengumuman as $item)
             <div class="info-item">
-              <span class="info-date">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
+              <span class="info-date">
+                <i class="bi bi-calendar-event me-1"></i>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
               <span class="info-text"
                     onclick="showModal('{{ addslashes($item->judul) }}', '{{ addslashes($item->isi) }}')">
                 <strong>{{ $item->judul }}</strong>
@@ -225,7 +225,9 @@
               <img src="{{ asset('img/no-image.png') }}" alt="Berita">
             @endif
 
-            <p class="tanggal">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
+            <p class="tanggal">
+              <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
             <h4>{{ $item->judul }}</h4>
             <p class="excerpt">
               {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
@@ -275,7 +277,9 @@
               <img src="{{ asset('img/no-image.png') }}" alt="artikel">
             @endif
 
-            <p class="tanggal">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
+            <p class="tanggal">
+              <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
             <h4>{{ $item->judul }}</h4>
             <p class="excerpt">
               {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
@@ -309,33 +313,44 @@
 
 <!-- Photo Activities Section -->
 <div id="galeri-data" data-galeri='@json($galeriJs)'></div>
+
 <div class="photo-section">
     <h2 class="section-title">FOTO KEGIATAN</h2>
+
     @if($galeri->count() > 0)
-    <div class="slider-wrapper">
-        <div class="slider-btn prev photo-prev">&#10094;</div>
-        <div class="slider-btn next photo-next">&#10095;</div>
-        <div class="photo-grid">
-            @foreach($galeri->take(4) as $index => $item)
-            <div class="photo-item photo{{ $index + 1 }}">
-                <img src="{{ asset('uploads/'.$item->foto) }}" alt="{{ $item->judul }}">
-                <div class="photo-overlay">
-                    <div class="photo-title">{{ $item->judul }}</div>
-                    <div class="photo-date">{{ \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') }}</div>
-                </div>
+        <div class="slider-wrapper">
+            <div class="slider-btn prev photo-prev">&#10094;</div>
+            <div class="slider-btn next photo-next">&#10095;</div>
+
+            <div class="photo-grid">
+                @foreach($galeri->take(4) as $index => $item)
+                    <div class="photo-item photo{{ $index + 1 }}">
+                        <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->judul }}">
+                        <div class="photo-overlay">
+                            <div class="photo-title">{{ $item->judul }}</div>
+                            <div class="photo-date">
+                                Raw: {{ $item->tanggal ?? 'NULL' }}
+                                <br>
+                                Tampil: 
+                                {{ $item->tanggal 
+                                    ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') 
+                                    : ($item->created_at 
+                                        ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') 
+                                        : '-') }}
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
             </div>
-            @endforeach
         </div>
-    </div>
-    <div class="slide-indicators"></div>
+
+        <div class="slide-indicators"></div>
     @else
-    <div class="text-center py-5">
-        <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
-    </div>
+        <div class="text-center py-5">
+            <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
+        </div>
     @endif
 </div>
-
-
 
 
 <!-- Video Section -->
@@ -493,7 +508,7 @@
 
         chunk.forEach((item, index) => {
             set[`photo${index + 1}`] = {
-                img: `uploads/${item.foto}`,
+                img: `storage/${item.foto}`,
                 title: item.judul,
                 date: item.tanggal
             };

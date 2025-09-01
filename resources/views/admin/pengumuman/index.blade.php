@@ -5,16 +5,25 @@
 @section('content')
 <h3 class="section-title mb-3">Daftar Pengumuman</h3>
 
-<div class="d-flex justify-content-end align-items-center mb-3">
-    {{-- Kolom pencarian kecil --}}
-    <div class="input-group input-group-sm me-2" style="width: 200px;">
-        <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
-        <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
-    </div>
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <!-- Left: Data per page -->
+    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <label for="perPage" class="mb-0">Tampilkan:</label>
+        <input type="number" name="perPage" id="perPage" class="form-control form-control-sm" 
+               value="{{ request('perPage', 10) }}" min="1" style="width: 80px;">
+        <button type="submit" class="btn btn-sm btn-primary">Terapkan</button>
+    </form>
 
-    <a href="{{ route('admin.pengumuman.create') }}" class="btn btn-primary btn-sm">
-        <i class="fas fa-plus me-1"></i> Tambah Pengumuman
-    </a>
+    <!-- Right: Search & Tambah -->
+    <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+        <div class="input-group input-group-sm" style="width: 200px;">
+            <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+            <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
+        </div>
+        <a href="{{ route('admin.pengumuman.create') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i> Tambah
+        </a>
+    </div>
 </div>
 
 @if(session('success'))
@@ -26,32 +35,62 @@
         <table class="table table-bordered table-hover align-middle text-center" id="pengumumanTable">
             <thead class="table-primary">
                 <tr>
-                    <th style="width: 50px;">No</th>
+                    <th>No</th>
                     <th>Judul</th>
-                    <th>Isi</th>
+                    <th>Isi Singkat</th>
                     <th>Tanggal</th>
-                    <th style="width: 120px;">Aksi</th>
+                    <th>Admin</th>
+                    <th>Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($pengumuman as $index => $item)
                     <tr>
-                        <td>{{ $index + 1 }}</td>
+                        <td>{{ ($pengumuman->currentPage() - 1) * $pengumuman->perPage() + $index + 1 }}</td>
                         <td class="text-start">{{ $item->judul }}</td>
-                        <td class="text-start">
-                            {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
-                        </td>
+                        <td class="text-start">{!! \Illuminate\Support\Str::limit($item->isi, 100, '...') !!}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
+                        <td class="text-start">
+                            Dibuat: {{ $item->creator->name ?? '-' }}
+                            @if($item->created_at)
+                                <br><small class="text-muted">
+                                    {{ $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }}
+                                </small>
+                            @endif
+                            <br>
+
+                            Diedit: {{ $item->updater->name ?? '-' }}
+                            @if($item->updated_at && $item->updated_by)
+                                <br><small class="text-muted">
+                                    {{ $item->updated_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }}
+                                </small>
+                            @endif
+                            <br>
+
+                            Dihapus: {{ $item->deleter->name ?? '-' }}
+                            @if($item->deleted_at && $item->deleted_by)
+                                <br><small class="text-muted">
+                                    {{ $item->deleted_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }}
+                                </small>
+                            @endif
+                        </td>
                         <td>
-                            <div class="d-flex justify-content-center gap-1">
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <button type="button" class="btn btn-primary btn-sm"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalPengumuman{{ $item->id }}">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                                 <a href="{{ route('admin.pengumuman.edit', $item->id) }}" 
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 <form action="{{ route('admin.pengumuman.destroy', $item->id) }}" 
                                       method="POST" 
-                                      onsubmit="return confirm('Yakin ingin menghapus pengumuman ini?')">
-                                    @csrf @method('DELETE')
+                                      onsubmit="return confirm('Yakin ingin menghapus pengumuman ini?')"
+                                      class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">
                                         <i class="fas fa-trash"></i>
                                     </button>
@@ -59,9 +98,53 @@
                             </div>
                         </td>
                     </tr>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="modalPengumuman{{ $item->id }}" tabindex="-1" 
+                         aria-labelledby="modalPengumumanLabel{{ $item->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 600px;">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="modalPengumumanLabel{{ $item->id }}">
+                                        {{ $item->judul }}
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                                    <p class="text-muted mb-2">
+                                        <small><i class="fas fa-calendar-alt"></i> 
+                                            {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+                                        </small><br>
+                                        <small><i class="fas fa-user"></i> 
+                                            Dibuat oleh: {{ $item->creator->name ?? '-' }}
+                                            @if($item->created_at)
+                                                ({{ $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }})
+                                            @endif
+                                        </small><br>
+                                        <small><i class="fas fa-edit"></i> 
+                                            Diedit oleh: {{ $item->updater->name ?? '-' }}
+                                            @if($item->updated_at && $item->updated_by)
+                                                ({{ $item->updated_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }})
+                                            @endif
+                                        </small><br>
+                                        <small><i class="fas fa-trash"></i> 
+                                            Dihapus oleh: {{ $item->deleter->name ?? '-' }}
+                                            @if($item->deleted_at && $item->deleted_by)
+                                                ({{ $item->deleted_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') }})
+                                            @endif
+                                        </small>
+                                    </p>
+                                    <div>{!! $item->isi !!}</div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted">Belum ada data pengumuman.</td>
+                        <td colspan="6" class="text-center text-muted">Belum ada data pengumuman.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -69,7 +152,11 @@
     </div>
 </div>
 
-{{-- Script pencarian sederhana --}}
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-3">
+    {{ $pengumuman->withQueryString()->links() }}
+</div>
+
 <script>
 document.getElementById('searchInput').addEventListener('keyup', function() {
     const filter = this.value.toLowerCase();

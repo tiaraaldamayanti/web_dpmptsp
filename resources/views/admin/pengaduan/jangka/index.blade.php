@@ -5,83 +5,131 @@
 @section('content')
 <h3 class="section-title mb-3">Jangka Waktu Penyelesaian</h3>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <a href="{{ route('admin.pengaduan.index') }}" class="btn btn-outline-secondary btn-sm">
-        <i class="fas fa-arrow-left"></i> Kembali ke Pengaduan
-    </a>
-
-    <div class="d-flex align-items-center gap-2">
-        {{-- Kolom pencarian kecil --}}
-        <div class="input-group input-group-sm" style="width: 200px;">
-            <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
-            <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
-        </div>
-
-        <a href="{{ route('admin.pengaduan.jangka.create') }}" class="btn btn-primary btn-sm">
-            <i class="fas fa-plus me-1"></i> Tambah
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <!-- Tombol kembali -->
+    <div>
+        <a href="{{ route('admin.pengaduan.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Kembali ke Pengaduan
         </a>
+    </div>
+
+    <!-- Bagian kanan -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <!-- Left: Data per page -->
+        <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+            <label for="perPage" class="mb-0">Tampilkan:</label>
+            <input type="number" name="perPage" id="perPage"
+                   class="form-control form-control-sm"
+                   value="{{ request('perPage', 10) }}" min="1" style="width: 80px;">
+            <button type="submit" class="btn btn-sm btn-primary">Terapkan</button>
+        </form>
+
+        <!-- Right: Search & Tambah -->
+        <div class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
+            <div class="input-group input-group-sm" style="width: 200px;">
+                <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
+                <input type="text" id="searchInput" class="form-control" placeholder="Cari...">
+            </div>
+            <a href="{{ route('admin.pengaduan.jangka.create') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i> Tambah
+            </a>
+        </div>
     </div>
 </div>
 
-<div class="card p-3">
-    @if (session('success'))
-        <div class="alert alert-success py-2">{{ session('success') }}</div>
-    @endif
+@if (session('success'))
+    <div class="alert alert-success py-2">{{ session('success') }}</div>
+@endif
 
+<div class="card p-3">
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle text-center" id="jangkaTable">
             <thead class="table-primary">
                 <tr>
-                    <th style="width: 50px;">No</th>
-                    <th style="width: 200px;">File</th>
-                    <th style="width: 120px;">Aksi</th> {{-- Lebih kecil --}}
+                    <th width="50">No</th>
+                    <th width="200">File</th>
+                    <th width="150">Aksi</th>
                 </tr>
             </thead>
             <tbody>
-                @forelse($data as $item)
-                <tr>
-                    <td>{{ $loop->iteration }}</td>
-                    <td>
-                        @if(Str::endsWith($item->file, ['.jpg','.jpeg','.png']))
-                            <img src="{{ asset('storage/'.$item->file) }}" 
-                                 alt="File Jangka Waktu" class="img-fluid rounded"
-                                 style="max-height: 80px;">
-                        @else
-                            <a href="{{ asset('storage/'.$item->file) }}" 
-                               target="_blank" class="btn btn-info btn-sm">
-                               <i class="fas fa-file-pdf me-1"></i> Lihat
-                            </a>
-                        @endif
-                    </td>
-                    <td>
-                        <div class="d-flex justify-content-center gap-1">
-                            <a href="{{ route('admin.pengaduan.jangka.edit', $item->id) }}" 
-                               class="btn btn-warning btn-sm">
-                               <i class="fas fa-edit"></i>
-                            </a>
-                            <form action="{{ route('admin.pengaduan.jangka.destroy', $item->id) }}" 
-                                  method="POST" onsubmit="return confirm('Yakin hapus?')">
-                                @csrf @method('DELETE')
-                                <button class="btn btn-danger btn-sm">
-                                    <i class="fas fa-trash"></i>
+                @forelse($data as $index => $item)
+                    <tr>
+                        <td>{{ ($data->currentPage() - 1) * $data->perPage() + $index + 1 }}</td>
+                        <td>
+                            @if(Str::endsWith(strtolower($item->file), ['.jpg','.jpeg','.png']))
+                                <img src="{{ asset('storage/'.$item->file) }}" 
+                                     alt="File Jangka" 
+                                     class="img-fluid rounded" 
+                                     style="max-height: 80px;">
+                            @else
+                                <span class="badge bg-info"><i class="fas fa-file-pdf"></i> PDF</span>
+                            @endif
+                        </td>
+                        <td>
+                            <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                <button type="button" class="btn btn-primary btn-sm" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalJangka{{ $item->id }}">
+                                    <i class="fas fa-eye"></i>
                                 </button>
-                            </form>
+                                <a href="{{ route('admin.pengaduan.jangka.edit', $item->id) }}" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ route('admin.pengaduan.jangka.destroy', $item->id) }}" 
+                                      method="POST" 
+                                      onsubmit="return confirm('Yakin ingin menghapus data ini?')"
+                                      class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="btn btn-danger btn-sm">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Modal -->
+                    <div class="modal fade" id="modalJangka{{ $item->id }}" tabindex="-1" 
+                         aria-labelledby="modalJangkaLabel{{ $item->id }}" aria-hidden="true">
+                        <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 900px;">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Jangka Waktu Penyelesaian</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body text-center">
+                                    @if(Str::endsWith(strtolower($item->file), ['.jpg','.jpeg','.png']))
+                                        <img src="{{ asset('storage/'.$item->file) }}" 
+                                             class="img-fluid rounded" 
+                                             style="max-height: 55vh;">
+                                    @else
+                                        <iframe src="{{ asset('storage/'.$item->file) }}" 
+                                                style="width: 100%; height: 55vh;" frameborder="0"></iframe>
+                                    @endif
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                                </div>
+                            </div>
                         </div>
-                    </td>
-                </tr>
+                    </div>
                 @empty
-                <tr>
-                    <td colspan="3" class="text-center text-muted">
-                        Belum ada jangka waktu penyelesaian
-                    </td>
-                </tr>
+                    <tr>
+                        <td colspan="3" class="text-muted text-center">Belum ada data</td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </div>
 
-{{-- Script pencarian sederhana --}}
+<!-- Pagination -->
+<div class="d-flex justify-content-center mt-3">
+    {{ $data->withQueryString()->links() }}
+</div>
+
 <script>
 document.getElementById('searchInput').addEventListener('keyup', function() {
     const filter = this.value.toLowerCase();

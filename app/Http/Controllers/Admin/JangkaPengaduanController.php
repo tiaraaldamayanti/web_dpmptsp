@@ -9,11 +9,14 @@ use Illuminate\Support\Facades\Storage;
 
 class JangkaPengaduanController extends Controller
 {
-    public function index()
-    {
-        $data = JangkaPengaduan::all();
-        return view('admin.pengaduan.jangka.index', compact('data'));
-    }
+
+public function index(Request $request)
+{
+    $perPage = $request->input('perPage', 10);
+    $data = JangkaPengaduan::latest()->paginate($perPage);
+
+    return view('admin.pengaduan.jangka.index', compact('data'));
+}
 
     public function create()
     {
@@ -24,6 +27,10 @@ class JangkaPengaduanController extends Controller
     {
         $request->validate([
             'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ], [
+            'file.required' => 'File wajib diupload.',
+            'file.mimes'    => 'Format file harus JPG, JPEG, PNG, atau PDF.',
+            'file.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
         $path = $request->file('file')->store('pengaduan/jangka', 'public');
@@ -43,7 +50,10 @@ class JangkaPengaduanController extends Controller
     public function update(Request $request, JangkaPengaduan $jangka)
     {
         $request->validate([
-            'file' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:2048'
+            'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
+        ], [
+            'file.mimes'    => 'Format file harus JPG, JPEG, PNG, atau PDF.',
+            'file.max'      => 'Ukuran file maksimal 2MB.',
         ]);
 
         if ($request->hasFile('file')) {

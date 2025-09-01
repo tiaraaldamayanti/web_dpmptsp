@@ -5,7 +5,6 @@
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}"> 
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
-
 <body>
   <!-- resources/views/partials/navbar.blade.php -->
 
@@ -28,7 +27,7 @@
         <li><a href="{{ route('tupoksi') }}">Tupoksi</a></li>
         <li><a href="{{ route('struktur') }}">Struktur Organisasi</a></li>
         <li><a href="{{ route('maklumat') }}">Maklumat</a></li>
-        <li><a href="{{ route('NilaiIKM') }}">Nilai IKM</a></li>
+        <li><a href="#">Nilai IKM</a></li>
       </ul>
     </li>
 
@@ -133,33 +132,6 @@
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <script>
-// Lost Navbar 
-const header = document.querySelector('.header');
-  const nav = document.querySelector('.nav');
-
-  let timeout = null;
-
-  function hideNavbar() {
-    if (window.scrollY > 100) {
-      header.classList.add('hide');
-      nav.classList.add('hide');
-    }
-  }
-
-  function showNavbar() {
-    header.classList.remove('hide');
-    nav.classList.remove('hide');
-  }
-
-  window.addEventListener('scroll', () => {
-    showNavbar();
-    clearTimeout(timeout);
-    timeout = setTimeout(hideNavbar, 3000);
-  });
-
-  timeout = setTimeout(hideNavbar, 3000);
-
-  
 // Sidebar functionality
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');

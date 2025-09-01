@@ -23,20 +23,27 @@ class SejarahController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'judul' => 'required',
-            'narasi' => 'required',
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'judul'  => 'required|string|max:255',
+            'narasi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:1024', // max:1024 = 1MB
+        ], [
+            'gambar.image' => 'File harus berupa gambar.',
+            'gambar.mimes' => 'Format gambar hanya boleh JPG atau PNG.',
+            'gambar.max'   => 'Ukuran gambar maksimal 1MB.',
         ]);
 
-        $data = $request->only(['judul', 'narasi']);
+        $path = $request->hasFile('gambar')
+            ? $request->file('gambar')->store('sejarah', 'public')
+            : null;
 
-        if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('sejarah', 'public');
-        }
+        Sejarah::create([
+            'judul'  => $request->judul,
+            'narasi' => $request->narasi,
+            'gambar' => $path,
+        ]);
 
-        Sejarah::create($data);
-
-        return redirect()->route('admin.sejarah.index')->with('success', 'Data berhasil disimpan');
+        return redirect()->route('admin.sejarah.index')
+                         ->with('success', 'Sejarah berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -45,27 +52,35 @@ class SejarahController extends Controller
         return view('admin.sejarah.edit', compact('sejarah'));
     }
 
-public function update(Request $request, Sejarah $sejarah)
-{
-    $request->validate([
-        'judul' => 'required|string|max:255',
-        'narasi' => 'required|string',
-        'gambar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-    ]);
+    public function update(Request $request, Sejarah $sejarah)
+    {
+        $request->validate([
+            'judul'  => 'required|string|max:255',
+            'narasi' => 'required|string',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png|max:1024',
+        ], [
+            'gambar.image' => 'File harus berupa gambar.',
+            'gambar.mimes' => 'Format gambar hanya boleh JPG atau PNG.',
+            'gambar.max'   => 'Ukuran gambar maksimal 1MB.',
+        ]);
 
-    $sejarah->judul = $request->judul;
-    $sejarah->narasi = $request->narasi;
+        if ($request->hasFile('gambar')) {
+            if ($sejarah->gambar) {
+                Storage::disk('public')->delete($sejarah->gambar);
+            }
+            $path = $request->file('gambar')->store('sejarah', 'public');
+            $sejarah->gambar = $path;
+        }
 
-    if ($request->hasFile('gambar')) {
-        $path = $request->file('gambar')->store('sejarah', 'public');
-        $sejarah->gambar = $path;
+        $sejarah->update([
+            'judul'  => $request->judul,
+            'narasi' => $request->narasi,
+            'gambar' => $sejarah->gambar,
+        ]);
+
+        return redirect()->route('admin.sejarah.index')
+                         ->with('success', 'Sejarah berhasil diperbarui.');
     }
-
-    $sejarah->save();
-
-    return redirect()->route('admin.sejarah.index')->with('success', 'Sejarah berhasil diperbarui.');
-}
-
 
     public function destroy($id)
     {
@@ -77,6 +92,7 @@ public function update(Request $request, Sejarah $sejarah)
 
         $item->delete();
 
-        return redirect()->route('admin.sejarah.index')->with('success', 'Data berhasil dihapus');
+        return redirect()->route('admin.sejarah.index')
+                         ->with('success', 'Data berhasil dihapus');
     }
 }

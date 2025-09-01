@@ -14,6 +14,58 @@ use App\Models\Video;
 use App\Models\Pengumuman;
 use App\Models\Agenda;
 use App\Models\Galeri;
+use App\Http\Controllers\Admin\HeaderHeroController;
+use App\Http\Controllers\VisitorController;
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Index
+    Route::get('header', [HeaderHeroController::class, 'index'])->name('header.index');
+
+    // HEADER
+    Route::get('header/create', [HeaderHeroController::class, 'createHeader'])->name('header.create');
+    Route::post('header/store', [HeaderHeroController::class, 'storeHeader'])->name('header.store');
+    Route::get('header/{header}/edit', [HeaderHeroController::class, 'editHeader'])->name('header.edit');
+    Route::put('header/{header}', [HeaderHeroController::class, 'updateHeader'])->name('header.update');
+    Route::delete('header/{header}', [HeaderHeroController::class, 'destroyHeader'])->name('header.destroy');
+
+    // HERO
+    Route::get('hero/create', [HeaderHeroController::class, 'createHero'])->name('hero.create');
+    Route::post('hero/store', [HeaderHeroController::class, 'storeHero'])->name('hero.store');
+    Route::get('hero/{hero}/edit', [HeaderHeroController::class, 'editHero'])->name('hero.edit');
+    Route::put('hero/{hero}', [HeaderHeroController::class, 'updateHero'])->name('hero.update');
+    Route::delete('hero/{hero}', [HeaderHeroController::class, 'destroyHero'])->name('hero.destroy');
+});
+
+//statistik
+Route::post('/visitor/record', [VisitorController::class, 'record'])->name('visitor.record');
+Route::get('/visitor/stats', [VisitorController::class, 'getStats'])->name('visitor.stats');
+
+Route::prefix('admin')->name('admin.')->group(function() {
+    //Footer
+    Route::resource('footer', App\Http\Controllers\Admin\FooterController::class);
+
+    //Tentang Kami
+    //Route::resource('tentang', \App\Http\Controllers\Admin\TentangController::class);
+
+    //Media Sosial
+    Route::resource('medsos', \App\Http\Controllers\Admin\MedsosController::class)
+    ->parameters([
+        'medsos' => 'medsos'
+    ]);
+
+    //Kontak Kami
+     Route::resource('kontak', \App\Http\Controllers\Admin\KontakController::class);
+});
+
+// Tambahkan di routes/web.php
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('tentang', App\Http\Controllers\Admin\TentangController::class);
+});
+
+Route::prefix('admin')->name('admin.')->group(function() {
+    Route::resource('tautan', \App\Http\Controllers\Admin\TautanController::class);
+});
 
 
 Route::get('/', function () {
@@ -24,6 +76,7 @@ Route::get('/admin/dashboard', function () {
     return view('admin.dashboard');
 })->name('admin.dashboard');
 
+//PROFIL PUBLIK
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('sejarah', SejarahController::class);
 });

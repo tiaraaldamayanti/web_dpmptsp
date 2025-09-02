@@ -1,3 +1,27 @@
+@php
+    use App\Models\Tentang;
+
+    // Ambil data Tentang terbaru
+    $tentang = Tentang::latest()->first();
+@endphp
+
+@php
+    use App\Models\Medsos;
+
+    // Ambil semua media sosial terbaru
+    $medsos = Medsos::latest()->get();
+@endphp
+
+@php
+    use App\Models\Kontak;
+
+    // Ambil semua kontak
+    $kontak = Kontak::all();
+
+    // Kelompokkan berdasarkan tipe supaya mudah diakses
+    $kontakTipe = $kontak->keyBy('tipe');
+@endphp
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -19,26 +43,32 @@
 
 <footer class="footer" role="contentinfo">
   <div class="footer-content">
-    <!-- Tentang Kami -->
-    <div class="footer-col">
+    
+<!-- Tentang Kami -->
+<div class="footer-col">
       <h5>TENTANG KAMI</h5>
-      <p>Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu Kota Cimahi, bertugas menyelenggarakan pelayanan perizinan dan penanaman modal secara terpadu guna mendukung iklim investasi yang mudah, transparan, dan terpercaya di Kota Cimahi.</p>
+      <p>{{ $tentang->deskripsi ?? 'Belum ada data Tentang Kami' }}</p>
 
       <p class="social-title">Media Sosial</p>
-      <div class="social-icons" aria-label="Media sosial">
-        <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook">
-          <i class="fa-brands fa-facebook-f"></i>
+<div class="social-icons" aria-label="Media sosial">
+    @forelse($medsos as $item)
+        @php
+            // Sesuaikan ikon berdasarkan tipe
+            $icon = match(strtolower($item->tipe)) {
+                'facebook' => 'fa-facebook-f',
+                'instagram' => 'fa-instagram',
+                'youtube' => 'fa-youtube',
+                'twitter', 'x' => 'fa-x-twitter',
+                default => 'fa-globe',
+            };
+        @endphp
+        <a href="{{ $item->link }}" target="_blank" rel="noopener" aria-label="{{ $item->tipe }}">
+            <i class="fa-brands {{ $icon }}"></i>
         </a>
-        <a href="https://instagram.com" target="_blank" rel="noopener" aria-label="Instagram">
-          <i class="fa-brands fa-instagram"></i>
-        </a>
-        <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
-          <i class="fa-brands fa-youtube"></i>
-        </a>
-        <a href="https://twitter.com" target="_blank" rel="noopener" aria-label="Twitter / X">
-          <i class="fa-brands fa-x-twitter"></i>
-        </a>
-      </div>
+    @empty
+        <span class="text-muted">Belum ada Media Sosial</span>
+    @endforelse
+</div>
     </div>
 
     <!-- Lokasi Kami -->
@@ -54,31 +84,49 @@
     </div>
 
     <!-- Kontak Kami -->
-    <div class="footer-col">
-      <h5>KONTAK KAMI</h5>
-      <div class="contact-item">
-        <i class="fa-solid fa-map-marker-alt"></i>
-        <span>
-          Mal Pelayanan Publik (MPP) Lt.4, Jl. Aruman, Kel. Padasuka, Kec. Cimahi Utara, Kota Cimahi, Jawa Barat 40514<br>
-          Jl. Rd. Demang Hardjakusumah Gedung C Lantai 1, Cibabat, Cimahi Utara, Kota Cimahi, Jawa Barat 40513, Indonesia
-        </span>
-      </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-phone"></i>
-        <span>(022) 6640236</span>
-      </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-globe"></i>
-        <a href="https://dpmptsp.cimahikota.go.id/" target="_blank" rel="noopener">https://dpmptsp.cimahikota.go.id/</a>
-      </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-envelope"></i>
-        <span>dpmptsp@cimahikota.go.id</span>
-      </div>
-      <div class="contact-item">
-        <i class="fa-solid fa-clock"></i> Mon - Fri : 07:30 - 14.00
-      </div>
-    </div>
+<div class="footer-col">
+    <h5>KONTAK KAMI</h5>
+
+    @if(isset($kontakTipe['lokasi']))
+        <div class="contact-item">
+            <i class="fa-solid fa-map-marker-alt"></i>
+            <a href="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d63392.35960927185!2d107.5198394!3d-6.8856789!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e57deea2cc07%3A0x9c3e1e99e541b00f!2sDPMPTSP%20Kota%20Cimahi!5e0!3m2!1sid!2sid!4v1700000000000!5m2!1sid!2sid"
+                target="_blank" rel="noopener noreferrer" style="color:white; text-decoration:underline;">
+                {!! $kontakTipe['lokasi']->deskripsi !!}
+            </a>
+        </div>
+    @endif
+
+    @if(isset($kontakTipe['telepon']))
+        <div class="contact-item">
+            <i class="fa-solid fa-phone"></i>
+            <span>{!! $kontakTipe['telepon']->deskripsi !!}</span>
+        </div>
+    @endif
+
+    @if(isset($kontakTipe['web']))
+        <div class="contact-item">
+            <i class="fa-solid fa-globe"></i>
+            <a href="{{ $kontakTipe['web']->deskripsi }}" target="_blank" rel="noopener">
+                {!! $kontakTipe['web']->deskripsi !!}
+            </a>
+        </div>
+    @endif
+
+    @if(isset($kontakTipe['email']))
+        <div class="contact-item">
+            <i class="fa-solid fa-envelope"></i>
+            <span>{!! $kontakTipe['email']->deskripsi !!}</span>
+        </div>
+    @endif
+
+    @if(isset($kontakTipe['jam']))
+        <div class="contact-item">
+            <i class="fa-solid fa-clock"></i>
+            <span>{!! $kontakTipe['jam']->deskripsi !!}</span>
+        </div>
+    @endif
+</div>
   </div>
 
   <div class="footer-bottom">

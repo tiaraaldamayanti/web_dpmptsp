@@ -1,3 +1,9 @@
+@php
+    use App\Models\Header;
+    $logo_kiri = Header::where('judul', 'logo_kiri')->first();
+    $logo_kanan = Header::where('judul', 'logo_kanan')->first();
+@endphp
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,12 +12,25 @@
       <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
-  <!-- resources/views/partials/navbar.blade.php -->
 
 <!-- Desktop Navbar -->
 <header class="header">
-  <img src="{{ asset('img/logo_dpmptsp.png') }}" alt="Logo DPMPTSP" class="logo">
-  <img src="{{ asset('img/logo_Berakhlak.png') }}" alt="Logo BerAKHLAK" class="logo-kanan">
+  <div class="logo-left d-flex align-items-center">
+    {{-- Logo Kiri --}}
+    @if($logo_kiri && $logo_kiri->file)
+      <img src="{{ asset('storage/'.$logo_kiri->file) }}" alt="Logo Kiri" class="logo me-2">
+    @endif
+
+    {{-- Deskripsi dari logo_kiri --}}
+    @if($logo_kiri && $logo_kiri->deskripsi)
+      <span class="logo-title">{{ $logo_kiri->deskripsi }}</span>
+    @endif
+  </div>
+
+  {{-- Logo Kanan --}}
+  @if($logo_kanan && $logo_kanan->file)
+    <img src="{{ asset('storage/'.$logo_kanan->file) }}" alt="Logo Kanan" class="logo-kanan">
+  @endif
 </header>
 
 <nav class="nav">

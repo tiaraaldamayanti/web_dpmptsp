@@ -1,4 +1,32 @@
 @php
+  // PHP Code (Controller atau Blade)
+$heroFiles = \App\Models\Hero::query()
+    ->whereNotNull('file')
+    ->pluck('file')
+    ->filter()
+    ->values()
+    ->all();
+
+$heroImageUrls = [];
+foreach ($heroFiles as $path) {
+    $heroImageUrls[] = asset('storage/'.$path);
+}
+
+if (empty($heroImageUrls)) {
+    $heroImageUrls = [
+        asset('img/1.png'),
+        asset('img/2.png'),
+        asset('img/3.png'),
+    ];
+}
+
+// URL pertama untuk img awal
+$firstHeroUrl = $heroImageUrls[0] ?? asset('img/1.png');
+    //tautan
+    use App\Models\Tautan;
+    $tautans = Tautan::all(); // Ambil semua data langsung
+@endphp
+@php
     $galeriJs = \App\Models\Galeri::latest()->get();
 @endphp
 @php
@@ -46,6 +74,8 @@
   <!-- font googleapis css -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet">
 
+  <!-- AOS CSS -->
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
 </head>
 
 <body>
@@ -65,61 +95,64 @@
       <img src="{{ asset('img/maklumat.jpg') }}" alt="Promo" class="popup-img">
     </div>
   </div>
-</div>
 
   <!-- Hero Section -->
-  <section class="hero">
-    <img id="hero-image" src="{{ asset('img/1.png') }}" alt="Hero Image">
+<section class="hero">
+    <!-- Data disimpan di div dengan data attribute -->
+    <div id="hero-data" data-images='@json($heroImageUrls)' style="display: none;"></div>
+    
+    <img id="hero-image" src="{{ $firstHeroUrl }}" alt="Hero Image" style="transition: opacity 1s ease;">
     <div class="hero-fallback">
-      <h1>Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu</h1>
-      <p>Kota Cimahi</p>
+        <h1>Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu</h1>
+        <p>Kota Cimahi</p>
     </div>
-  </section>
-
+</section>
 
   <!-- Konten Menu -->
-  <section class="fitur-section">
-    <h3 class="slogan">"Cepat, Mudah, Transparan dan Pasti"</h3>
-    <div class="fitur-container">
-      <div class="fitur-row">
-        <a href="https://dpmptsp.cimahikota.go.id/member/login" class="fitur-box">
-          <img src="{{ asset('img/icons/pelayanan_online.png') }}" class="fitur-img" alt="Pelayanan Online">
-          <p>Layanan Online</p>
-        </a>
-        <a href="https://oss.go.id/en" class="fitur-box">
-          <img src="{{ asset('img/icons/oss.png') }}" class="fitur-img" alt="OSS">
-          <p>Online Single Submission</p>
-        </a>
-        <a href="#" class="fitur-box">
-          <img src="{{ asset('img/icons/lkpm.png') }}" class="fitur-img" alt="LKPM">
-          <p>LKPM</p>
-        </a>
-        <a href="https://dpmptsp.cimahikota.go.id/member/login" class="fitur-box">
-          <img src="{{ asset('img/icons/monitoring.png') }}" class="fitur-img" alt="Monitoring">
-          <p>Monitoring Berkas</p>
-        </a>
-      </div>
-      <div class="fitur-row">
-        <a href="{{ route('jenislayanan') }}" class="fitur-box">
-          <img src="{{ asset('img/icons/persyaratan.png') }}" class="fitur-img" alt="Persyaratan">
-          <p>Persyaratan</p>
-        </a>
-        <a href="https://docs.google.com/forms/d/1VT9iDv0e1urs21YT8Jc7FaOd2XhXStssh-K8VG7T9Rc/viewform?pli=1&pli=1&edit_requested=true" class="fitur-box">
-          <img src="{{ asset('img/icons/survey.png') }}" class="fitur-img" alt="Survey">
-          <p>Survey Kepuasan Masyarakat</p>
-        </a>
-        <a href="{{ route('regulasi') }}" class="fitur-box">
-          <img src="{{ asset('img/icons/regulasi.png') }}" class="fitur-img" alt="Regulasi">
-          <p>Regulasi</p>
-        </a>
-        <a href="#" class="fitur-box">
-          <img src="{{ asset('img/icons/peta.png') }}" class="fitur-img" alt="Peta Investasi">
-          <p>Peta Investasi</p>
-        </a>
-      </div>
+<section class="fitur-section">
+  <h3 class="slogan animate-on-scroll">"Cepat, Mudah, Transparan dan Pasti"</h3>
+  <div class="fitur-container">
+    <div class="fitur-row">
+      <a href="https://dpmptsp.cimahikota.go.id/member/login" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/pelayanan_online.png') }}" class="fitur-img" alt="Pelayanan Online">
+        <p>Layanan Online</p>
+      </a>
+      <a href="https://oss.go.id/en" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/oss.png') }}" class="fitur-img" alt="OSS">
+        <p>Online Single Submission</p>
+      </a>
+      <a href="#" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/lkpm.png') }}" class="fitur-img" alt="LKPM">
+        <p>LKPM</p>
+      </a>
+      <a href="https://dpmptsp.cimahikota.go.id/member/login" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/monitoring.png') }}" class="fitur-img" alt="Monitoring">
+        <p>Monitoring Berkas</p>
+      </a>
     </div>
-    <h3 class="slogan">"Mewujudkan Cimahi Baru, Maju, Agamis, dan Berbudaya"</h3>
-  </section>
+    <div class="fitur-row">
+      <a href="{{ route('jenislayanan') }}" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/persyaratan.png') }}" class="fitur-img" alt="Persyaratan">
+        <p>Persyaratan</p>
+      </a>
+      <a href="https://docs.google.com/forms/d/1VT9iDv0e1urs21YT8Jc7FaOd2XhXStssh-K8VG7T9Rc/viewform?pli=1&pli=1&edit_requested=true" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/survey.png') }}" class="fitur-img" alt="Survey">
+        <p>Survey Kepuasan Masyarakat</p>
+      </a>
+      <a href="{{ route('regulasi') }}" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/regulasi.png') }}" class="fitur-img" alt="Regulasi">
+        <p>Regulasi</p>
+      </a>
+      <a href="#" class="fitur-box animate-on-scroll">
+        <img src="{{ asset('img/icons/peta.png') }}" class="fitur-img" alt="Peta Investasi">
+        <p>Peta Investasi</p>
+      </a>
+    </div>
+  </div>
+  <h3 class="slogan animate-on-scroll">"Mewujudkan Cimahi Baru, Maju, Agamis, dan Berbudaya"</h3>
+</section>
+
+
 
 <!-- Maklumat Pelayanan -->
 <div class="maklumat-section">
@@ -408,19 +441,22 @@
   <div class="stats-grid">
     <div class="stat-item">
       <div class="stat-circle">
-        <div class="stat-number">539</div>
+        <div class="stat-number" id="today-count">
+        </div>
       </div>
       <div class="stat-label">Hari ini</div>
     </div>
     <div class="stat-item">
       <div class="stat-circle">
-        <div class="stat-number">8293</div>
+        <div class="stat-number" id="month-count">
+        </div>
       </div>
       <div class="stat-label">Bulan ini</div>
     </div>
     <div class="stat-item">
       <div class="stat-circle">
-        <div class="stat-number">82939</div>
+        <div class="stat-number" id="year-count">
+        </div>
       </div>
       <div class="stat-label">Tahun ini</div>
     </div>
@@ -432,16 +468,16 @@
   <div class="tautan-terkait">
     <h4>TAUTAN TERKAIT</h4>
   </div>
+
   <div class="tautan-logo">
-    <a href="https://www.bkpm.go.id/" target="_blank">
-      <img src="{{ asset('img/logo_bkpm.png') }}" alt="Logo BKPM">
-    </a>
-    <a href="https://dpmptsp.cimahikota.go.id/" target="_blank">
-      <img src="{{ asset('img/logo_dinaspmptsp.png') }}" alt="Logo Dinas PMPTSP">
-    </a>
-    <a href="https://www.cimahikota.go.id/" target="_blank">
-      <img src="{{ asset('img/logo_cimahi.png') }}" alt="Logo Cimahi">
-    </a>
+    <div class="tautan-scroll">
+      @foreach($tautans as $item)
+        <a href="{{ $item->link }}" target="_blank" class="tautan-item" title="{{ $item->judul }}">
+          <img src="{{ asset('storage/'.$item->file) }}" alt="{{ $item->judul }}">
+          <span class="tautan-tooltip">{{ $item->judul }}</span>
+        </a>
+      @endforeach
+    </div>
   </div>
 </div>
 
@@ -454,7 +490,38 @@
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 
+  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    AOS.init({
+      duration: 1000,   // durasi animasi
+      once: true        // animasi cuma sekali
+    });
+  });
+</script>
 <!-- JavaScript -->
+ <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const elements = document.querySelectorAll(".animate-on-scroll");
+
+  function checkScroll() {
+    const triggerBottom = window.innerHeight * 0.9;
+
+    elements.forEach((el, index) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < triggerBottom) {
+        setTimeout(() => {
+          el.classList.add("show");
+        }, index * 150); // delay tiap elemen biar muncul satu-satu
+      }
+    });
+  }
+
+  window.addEventListener("scroll", checkScroll);
+  checkScroll(); // cek awal
+});
+</script>
+
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     const popup = document.getElementById('infoModal');
@@ -639,48 +706,30 @@
 
     document.addEventListener('DOMContentLoaded', initSwipeDetection);
 
-    // Hero Image
-    const images = [
-        "{{ asset('img/1.png') }}",
-        "{{ asset('img/2.png') }}",
-        "{{ asset('img/3.png') }}"
-    ];
-    const imageElement = document.getElementById('hero-image');
-    const fallback = document.querySelector('.hero-fallback');
-    let index = 0;
-    const intervalTime = 6000;
+    // Scroll to Top
+document.addEventListener('DOMContentLoaded', function () {
+  const scrollBtn = document.getElementById('scrollToTopBtn');
 
-    function showNextImage() {
-        if (!images.length) return;
-        let currentIndex = index % images.length;
-        const testImg = new Image();
-
-        testImg.onload = function () {
-            // Fade out dulu
-            imageElement.style.opacity = 0;
-            setTimeout(() => {
-                imageElement.src = images[currentIndex];
-                imageElement.style.opacity = 1;
-                fallback.style.display = 'none';
-                index++;
-            }, 1000);
-        };
-
-        testImg.onerror = function () {
-            console.warn('Image not found:', images[currentIndex]);
-            index++;
-            if (index >= images.length) {
-                imageElement.style.display = 'none';
-                fallback.style.display = 'block';
-                clearInterval(sliderInterval);
-            } else {
-                showNextImage();
-            }
-        };
-
-        testImg.src = images[currentIndex];
+  // Tampilkan tombol saat scroll > 300px
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+      scrollBtn.style.display = 'flex';
+    } else {
+      scrollBtn.style.display = 'none';
     }
+  });
 
+  // Klik tombol untuk scroll ke atas
+  scrollBtn.addEventListener('click', () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  });
+});
+
+    // Hero Image
+    
     // Pengumuman dan Agenda
     function showModal(judul, isi) {
         document.getElementById('infoModalLabel').innerText = judul;
@@ -786,6 +835,51 @@
             }, 50);
         });
     });
+
+    //visitor
+    class VisitorStats {
+    animateNumber(elementId, targetNumber) {
+        const element = document.getElementById(elementId);
+        const currentNumber = parseInt(element.textContent.replace(/\./g,'')) || 0;
+        const duration = 800;
+        const startTime = performance.now();
+
+        const animate = (time) => {
+            const elapsed = time - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            const current = Math.round(currentNumber + (targetNumber - currentNumber) * progress);
+            element.textContent = current.toLocaleString('id-ID');
+            if (progress < 1) requestAnimationFrame(animate);
+        };
+        requestAnimationFrame(animate);
+    }
+
+    update(stats) {
+        this.animateNumber('today-count', stats.today);
+        this.animateNumber('month-count', stats.month);
+        this.animateNumber('year-count', stats.year);
+    }
+}
+
+const visitorStats = new VisitorStats();
+
+// Record visitor dan ambil stats saat halaman load
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Record visitor
+    fetch('{{ route("visitor.record") }}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+        body: JSON.stringify({ page: window.location.pathname })
+    }).then(() => {
+        // 2. Fetch stats
+        fetch('{{ route("visitor.stats") }}')
+            .then(res => res.json())
+            .then(data => {
+                visitorStats.update(data);
+            });
+    });
+});
+
 </script>
 <script type="text/javascript">
     (function () {
@@ -797,6 +891,59 @@
       '67625b51abfc560021e956e1');
       s0.parentNode.insertBefore(s1, s0);
     })();
+
+    //hero
+    (() => {
+    // Ambil data dari data attribute
+    const heroDataEl = document.getElementById('hero-data');
+    const heroImages = JSON.parse(heroDataEl.dataset.images);
+
+    const imgEl = document.getElementById('hero-image');
+    const fallbackEl = document.querySelector('.hero-fallback');
+
+    // Kalau < 2 gambar, cukup tampilkan 1 tanpa interval
+    if (!heroImages || heroImages.length < 2) {
+        if (fallbackEl) fallbackEl.style.display = 'none';
+        return;
+    }
+
+    let heroIdx = 1; // sudah tampil index 0 di <img>, jadi mulai dari gambar ke-2
+    const HERO_INTERVAL_MS = 6000; // ganti kalau mau lebih cepat/lambat
+
+    function showNextHero() {
+        const nextIdx = heroIdx % heroImages.length;
+        const probe = new Image();
+
+        probe.onload = function () {
+            // fade-out lalu ganti src → fade-in
+            imgEl.style.opacity = 0;
+            setTimeout(() => {
+                imgEl.src = heroImages[nextIdx];
+                imgEl.style.opacity = 1;
+                if (fallbackEl) fallbackEl.style.display = 'none';
+                heroIdx++;
+            }, 1000); // durasi fade 1s
+        };
+
+        probe.onerror = function () {
+            console.warn('Hero image not found:', heroImages[nextIdx]);
+            heroIdx++;
+            if (heroIdx >= heroImages.length) {
+                // Semua gagal → tampilkan fallback dan stop interval
+                imgEl.style.display = 'none';
+                if (fallbackEl) fallbackEl.style.display = 'block';
+                clearInterval(heroInterval); // <- aman, variabel unik di scope ini
+            } else {
+                showNextHero();
+            }
+        };
+
+        probe.src = heroImages[nextIdx];
+    }
+
+    // ⚠️ PAKAI NAMA VAR UNIK supaya tidak bentrok dengan slider "berita"
+    const heroInterval = setInterval(showNextHero, HERO_INTERVAL_MS);
+})();
   </script>
 
 </body> 

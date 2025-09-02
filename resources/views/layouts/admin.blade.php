@@ -523,6 +523,17 @@ table td:last-child {
       </li>
 
       <li class="nav-item">
+        <a class="nav-link menu-toggle text-white" data-target="menuProfil"><i class="fas fa-user me-2 text-white"></i> Profil Publik ▾</a>
+        <div class="submenu" id="menuProfil">
+          <ul class="nav flex-column">
+            <li><a href="{{ route('admin.header.index') }}">Header dan Hero</a></li>
+            <li><a href="{{ route('admin.tautan.index') }}">Tautan Terkait</a></li>
+            <li><a href="{{ route('admin.footer.index') }}">Footer</a></li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="nav-item">
         <a class="nav-link menu-toggle text-white" data-target="menuProfil"><i class="fas fa-user me-2 text-white"></i> Profil ▾</a>
         <div class="submenu" id="menuProfil">
           <ul class="nav flex-column">

@@ -26,9 +26,10 @@ class KontakController extends Controller
         $request->validate([
             'tipe' => 'required|in:lokasi,telepon,web,email,jam',
             'deskripsi' => 'nullable|string',
+            'link' => 'nullable|string', // tambahin validasi link
         ]);
 
-        Kontak::create($request->all());
+        Kontak::create($request->only(['tipe', 'deskripsi', 'link']));
 
         return redirect()->route('admin.kontak.index')->with('success', 'Kontak berhasil ditambahkan.');
     }
@@ -45,9 +46,10 @@ class KontakController extends Controller
         $request->validate([
             'tipe' => 'required|in:lokasi,telepon,web,email,jam',
             'deskripsi' => 'nullable|string',
+            'link' => 'nullable|string', 
         ]);
 
-        $kontak->update($request->all());
+        $kontak->update($request->only(['tipe', 'deskripsi', 'link']));
 
         return redirect()->route('admin.kontak.index')->with('success', 'Kontak berhasil diupdate.');
     }

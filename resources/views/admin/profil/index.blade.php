@@ -10,11 +10,6 @@
   </a>
 </div>
 
-{{-- Notifikasi sukses --}}
-@if(session('success'))
-  <div class="alert alert-success py-2">{{ session('success') }}</div>
-@endif
-
 <div class="row">
 @forelse($profil as $item)
   <div class="col-lg-4 col-md-6 col-12 mb-4">
@@ -65,15 +60,14 @@
           <i class="fas fa-edit"></i> Edit
         </a>
         <!-- Tombol Hapus -->
-        <form action="{{ route('admin.profil.destroy', $item->id) }}" 
-              method="POST" class="flex-grow-1"
-              onsubmit="return confirm('Yakin ingin menghapus data ini?')">
-          @csrf
-          @method('DELETE')
-          <button type="submit" class="btn btn-sm btn-danger w-100">
-            <i class="fas fa-trash"></i> Hapus
-          </button>
+        <form action="{{ route('admin.profil.destroy', $item->id) }}" method="POST" class="d-inline">
+            @csrf
+            @method('DELETE')
+            <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+                <i class="fas fa-trash"></i>
+            </button>
         </form>
+        @include('layouts.konfirmasi.hapus')
       </div>
     </div>
   </div>
@@ -141,4 +135,26 @@
   <div class="alert alert-warning text-center">Belum ada data profil.</div>
 @endforelse
 </div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

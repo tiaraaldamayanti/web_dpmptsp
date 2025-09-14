@@ -35,15 +35,14 @@
            class="btn btn-sm btn-success flex-grow-1">
           <i class="fas fa-edit"></i> Edit
         </a>
-        <form action="{{ route('admin.sejarah.destroy', $item->id) }}" 
-              method="POST" class="flex-grow-1"
-              onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+        <form action="{{ route('admin.sejarah.destroy', $item->id) }}" method="POST" class="d-inline">
           @csrf
           @method('DELETE')
-          <button type="submit" class="btn btn-sm btn-danger w-100">
-            <i class="fas fa-trash"></i> Hapus
+          <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+              <i class="fas fa-trash"></i>
           </button>
-        </form>
+      </form>
+      @include('layouts.konfirmasi.hapus')
       </div>
     </div>
   </div>
@@ -80,4 +79,26 @@
   <div class="alert alert-warning text-center">Belum ada data sejarah.</div>
 @endforelse
 </div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

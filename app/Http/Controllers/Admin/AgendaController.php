@@ -68,7 +68,7 @@ class AgendaController extends Controller
     public function destroy(Agenda $agenda)
     {
         $agenda->update([
-            'deleted_by' => auth('admin')->id(), // ✅ pakai guard admin
+            'deleted_by' => auth('admin')->id(), 
         ]);
 
         $agenda->delete();

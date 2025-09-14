@@ -21,23 +21,9 @@
         text-align: left;
     }
 
-    /* Kolom Tipe */
-    .kontak-table .col-tipe {
-        width: 20%;
-        font-weight: 500;
-    }
-
-    /* Kolom Deskripsi */
-    .kontak-table .col-deskripsi {
-        width: 55%;
-        word-break: break-word;
-    }
-
-    /* Kolom Aksi */
-    .kontak-table .col-aksi {
-        width: 25%;
-        min-width: 120px;
-    }
+    .kontak-table .col-tipe { width: 20%; font-weight: 500; }
+    .kontak-table .col-deskripsi { width: 55%; word-break: break-word; }
+    .kontak-table .col-aksi { width: 25%; min-width: 120px; }
 
     .action-buttons {
         display: flex;
@@ -46,21 +32,11 @@
         width: 100%;
     }
 
-    .action-buttons .btn {
-        font-size: 0.8rem;
-        padding: 4px 8px;
-        width: 100%;
-    }
+    .action-buttons .btn { font-size: 0.8rem; padding: 4px 8px; width: 100%; }
 
     @media (max-width: 768px) {
-        .kontak-table th, .kontak-table td {
-            font-size: 0.8rem;
-            padding: 8px 4px;
-        }
-        .action-buttons .btn {
-            font-size: 0.75rem;
-            padding: 3px 6px;
-        }
+        .kontak-table th, .kontak-table td { font-size: 0.8rem; padding: 8px 4px; }
+        .action-buttons .btn { font-size: 0.75rem; padding: 3px 6px; }
     }
 </style>
 
@@ -96,14 +72,25 @@
                                 @default {{ ucfirst($item->tipe) }}
                             @endswitch
                         </td>
-                        <td class="text-start col-deskripsi">{{ $item->deskripsi ?? '-' }}</td>
+                        <td class="text-start col-deskripsi">
+                            {!! $item->deskripsi ?? '-' !!}
+                            @if($item->tipe == 'lokasi' && $item->link)
+                                <div class="alert alert-info mb-0 p-2">
+                                    <strong>Link:</strong> 
+                                    <a href="{{ $item->link }}" target="_blank">{{ $item->link }}</a>
+                                </div>
+                            @endif
+                        </td>
                         <td class="col-aksi">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.kontak.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('admin.kontak.destroy', $item->id) }}">
+                                <form action="{{ route('admin.kontak.destroy', $item->id) }}" method="POST">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+                                        Hapus
+                                    </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </td>
                     </tr>
@@ -116,4 +103,29 @@
         </table>
     </div>
 </div>
+
+{{-- SweetAlert2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
+
 @endsection

@@ -63,11 +63,27 @@ class VideoController extends Controller
     }
 
     public function destroy(Video $video)
-    {
-        $video->deleted_by = Auth::guard('admin')->id(); // set admin yang menghapus
-        $video->save();
-        $video->delete();
+        {
+            $video->deleted_by = Auth::guard('admin')->id(); // set admin yang menghapus
+            $video->save();
+            $video->delete();
 
-        return redirect()->route('admin.video.index')->with('success', 'Video berhasil dihapus.');
+            return redirect()->route('admin.video.index')->with('success', 'Video berhasil dihapus.');
+        }
+
+        public function userIndex(Request $request)
+    {
+        $perPage = 6;
+        $query = Video::query();
+
+        if ($request->filled('bulan')) {
+            $bulan = $request->bulan;
+            $query->whereMonth('created_at', date('m', strtotime($bulan)))
+                ->whereYear('created_at', date('Y', strtotime($bulan)));
+        }
+
+        $video = $query->latest()->paginate($perPage);
+
+        return view('user.informasi.video', compact('video'));
     }
 }

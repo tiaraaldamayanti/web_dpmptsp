@@ -27,7 +27,6 @@ use App\Http\Controllers\Admin\JenisLayananController;
 use App\Models\JenisLayanan;
 use App\Http\Controllers\Admin\PenghargaanController;
 use App\Http\Controllers\Admin\AsnTeladanController;
-
 use App\Http\Controllers\Admin\PengaduanController;
 use App\Http\Controllers\Admin\MekanismePengaduanController;
 use App\Http\Controllers\Admin\SaranaPengaduanController;
@@ -38,6 +37,9 @@ use App\Models\Agenda;
 use App\Models\Galeri;
 use App\Http\Controllers\Admin\HeaderHeroController;
 use App\Http\Controllers\VisitorController;
+use App\Http\Controllers\Admin\IKMController;
+use App\Models\IKM;
+use App\Http\Controllers\Admin\GaleriController;
 
 Route::prefix('admin')->name('admin.')->group(function () {
     // Index
@@ -66,9 +68,6 @@ Route::prefix('admin')->name('admin.')->group(function() {
     //Footer
     Route::resource('footer', App\Http\Controllers\Admin\FooterController::class);
 
-    //Tentang Kami
-    //Route::resource('tentang', \App\Http\Controllers\Admin\TentangController::class);
-
     //Media Sosial
     Route::resource('medsos', \App\Http\Controllers\Admin\MedsosController::class)
     ->parameters([
@@ -77,17 +76,19 @@ Route::prefix('admin')->name('admin.')->group(function() {
 
     //Kontak Kami
      Route::resource('kontak', \App\Http\Controllers\Admin\KontakController::class);
-});
+    });
 
-// Tambahkan di routes/web.php
+    //Tentang Kami
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('tentang', App\Http\Controllers\Admin\TentangController::class);
+    });
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('tentang', App\Http\Controllers\Admin\TentangController::class);
-});
 
-Route::prefix('admin')->name('admin.')->group(function() {
-    Route::resource('tautan', \App\Http\Controllers\Admin\TautanController::class);
-});
+
+    //Tautan Terkait
+    Route::prefix('admin')->name('admin.')->group(function() {
+        Route::resource('tautan', \App\Http\Controllers\Admin\TautanController::class);
+    });
 
 
 Route::get('/', function () {
@@ -110,7 +111,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 
-//PROFIL PUBLIK
+//PROFIL
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('sejarah', SejarahController::class);
 });
@@ -122,6 +123,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('tupoksi', \App\Http\Controllers\Admin\TupoksiController::class);
 });
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('ikm', IKMController::class);
+});
+Route::get('/NilaiIKM', function () {
+    try {
+        $ikm = App\Models\IKM::all();
+        return view('user.profil.NilaiIKM', ['ikm' => $ikm]);
+    } catch (Exception $e) {
+        return "Error: " . $e->getMessage();
+    }
+})->name('NilaiIKM');
+
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class)->parameters([
@@ -144,6 +159,15 @@ Route::resource('admin/galeri', App\Http\Controllers\Admin\GaleriController::cla
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('video', VideoController::class);
 });
+
+// CONTENT 
+// Berita
+Route::get('/berita/{id}', [\App\Http\Controllers\Admin\BeritaController::class, 'show'])->name('berita.show');
+
+// Artikel
+Route::get('/artikel/{id}', [\App\Http\Controllers\Admin\ArtikelController::class, 'show'])->name('artikel.show');
+
+
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('penghargaan', App\Http\Controllers\Admin\PenghargaanController::class);
@@ -200,19 +224,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('peta_investasi', \App\Http\Controllers\Admin\PetaInvestasiController::class);
 });
 
-Route::prefix('admin')->name('admin.')->group(function () {
-
-    // Halaman utama pengaduan
-    Route::get('pengaduan', [\App\Http\Controllers\Admin\PengaduanController::class, 'index'])
-        ->name('pengaduan.index');
-
-    Route::prefix('pengaduan')->name('pengaduan.')->group(function () {
-        Route::resource('mekanisme', \App\Http\Controllers\Admin\MekanismePengaduanController::class);
-        Route::resource('jangka', \App\Http\Controllers\Admin\JangkaPengaduanController::class);
-        Route::resource('sarana', \App\Http\Controllers\Admin\SaranaPengaduanController::class);
-    });
-
-});
+ 
 
 Route::get('/', function () {
     $videos = Video::latest()->get();
@@ -266,9 +278,6 @@ Route::get('/maklumat', function () {
     return view('user.profil.maklumat', compact('maklumat'));
 })->name('maklumat');
 
-Route::get('/NilaiIKM', function () {
-    return view('user.profil.NilaiIKM');
-})->name('NilaiIKM');
 
 /* PERIZINAN */
 Route::get('/jenislayanan', function () {
@@ -306,3 +315,15 @@ Route::get('/video', [VideoController::class, 'index'])->name('video.index');
 Route::get('/sitampan', function () {
     return view('user.penmo.sitampan');
 })->name('sitampan');
+
+
+
+// Visitor tracking routes
+Route::post('/visitor/record', [App\Http\Controllers\VisitorController::class, 'record'])->name('visitor.record');
+Route::get('/visitor/stats', [App\Http\Controllers\VisitorController::class, 'stats'])->name('visitor.stats');
+
+
+// INFORMASI USER //
+Route::get('/galeri', [GaleriController::class, 'userIndex'])->name('galeri.index');
+Route::get('/video', [VideoController::class, 'userIndex'])->name('video.index');
+

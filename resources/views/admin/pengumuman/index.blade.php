@@ -85,16 +85,14 @@
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <form action="{{ route('admin.pengumuman.destroy', $item->id) }}" 
-                                      method="POST" 
-                                      onsubmit="return confirm('Yakin ingin menghapus pengumuman ini?')"
-                                      class="d-inline">
+                                <form action="{{ route('admin.pengumuman.destroy', $item->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm">
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </td>
                     </tr>

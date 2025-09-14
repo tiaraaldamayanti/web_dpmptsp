@@ -523,8 +523,8 @@ table td:last-child {
       </li>
 
       <li class="nav-item">
-        <a class="nav-link menu-toggle text-white" data-target="menuProfil"><i class="fas fa-user me-2 text-white"></i> Profil Publik ▾</a>
-        <div class="submenu" id="menuProfil">
+        <a class="nav-link menu-toggle text-white" data-target="menuProfilPublik"><i class="fas fa-user me-2 text-white"></i> Profil Publik ▾</a>
+        <div class="submenu" id="menuProfilPublik">
           <ul class="nav flex-column">
             <li><a href="{{ route('admin.header.index') }}">Header dan Hero</a></li>
             <li><a href="{{ route('admin.tautan.index') }}">Tautan Terkait</a></li>
@@ -543,7 +543,7 @@ table td:last-child {
             <li><a href="{{ route('admin.visi_misi.index') }}">Visi dan Misi</a></li>
             <li><a href="{{ route('admin.struktur.index') }}">Struktur Organisasi</a></li>
             <li><a href="{{ route('admin.maklumat.index') }}">Maklumat</a></li>
-            <li><a href="#">Nilai IKM</a></li>
+            <li><a href="{{ route('admin.ikm.index') }}">Nilai IKM</a></li>
           </ul>
         </div>
       </li>

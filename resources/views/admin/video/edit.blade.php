@@ -45,10 +45,11 @@
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-warning">Perbarui</button>
+        <button type="submit" class="btn btn-warning btn-edit">Update</button>
         <a href="{{ route('admin.video.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
+    @include('layouts.konfirmasi.edit')
   </div>
 </div>
 

@@ -22,6 +22,7 @@ class BeritaController extends Controller
         return view('admin.berita.index', compact('berita'));
     }
 
+
     public function create()
     {
         return view('admin.berita.create');
@@ -97,5 +98,11 @@ class BeritaController extends Controller
         $berita->delete(); // hard delete
 
         return redirect()->route('admin.berita.index')->with('success', 'Berita berhasil dihapus.');
+    }
+
+    public function show($id)
+    {
+        $berita = Berita::findOrFail($id);
+        return view('user.content.berita-show', compact('berita'));
     }
 }

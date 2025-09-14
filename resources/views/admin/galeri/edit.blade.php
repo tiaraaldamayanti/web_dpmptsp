@@ -39,7 +39,7 @@
       <div class="mb-3">
         <label class="form-label">Tanggal Kegiatan</label>
         <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
-               value="{{ old('tanggal', $galeri->tanggal ? $galeri->tanggal->format('Y-m-d') : '') }}">
+               value="{{ old('tanggal', $galeri->tanggal ? \Carbon\Carbon::parse($galeri->tanggal)->format('Y-m-d') : '') }}"
         @error('tanggal')
             <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
@@ -62,10 +62,11 @@
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="submit" class="btn btn-warning btn-edit">Update</button>
         <a href="{{ route('admin.galeri.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
+    @include('layouts.konfirmasi.edit')
   </div>
 </div>
 

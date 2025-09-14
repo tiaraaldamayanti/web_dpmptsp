@@ -20,14 +20,6 @@
 
 <h2 class="mb-4">Visi dan Misi</h2>
 
-{{-- Alert sukses --}}
-@if(session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
 {{-- VISI --}}
 <div class="card mb-4 p-3">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
@@ -43,10 +35,13 @@
                     <td class="align-middle">{!! $item->deskripsi !!}</td>
                     <td class="text-end" style="width: 120px; min-width: 120px;">
                         <a href="{{ route('admin.visi.edit', $item->id) }}" class="btn btn-warning btn-sm mb-1 w-100">Edit</a>
-                        <form method="POST" action="{{ route('admin.visi.destroy', $item->id) }}">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-danger btn-sm w-100" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
-                        </form>
+                        <form action="{{ route('admin.visi.destroy', $item->id) }}" method="POST">
+                                @csrf @method('DELETE')
+                                <button type="button" class="btn btn-danger btn-sm btn-hapus mb-1 w-100" data-nama="{{ $item->judul }}">
+                                    Hapus
+                                </button>
+                            </form>
+                        @include('layouts.konfirmasi.hapus')
                     </td>
                 </tr>
             @empty
@@ -71,9 +66,11 @@
                     <td class="align-middle">{!! $item->deskripsi !!}</td>
                     <td class="text-end" style="width: 120px; min-width: 120px;">
                         <a href="{{ route('admin.misi.edit', $item->id) }}" class="btn btn-warning btn-sm mb-1 w-100">Edit</a>
-                        <form method="POST" action="{{ route('admin.misi.destroy', $item->id) }}">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-danger btn-sm w-100" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                        <form action="{{ route('admin.misi.destroy', $item->id) }}" method="POST">
+                                @csrf @method('DELETE')
+                                <button type="button" class="btn btn-danger btn-sm btn-hapus mb-1 w-100" data-nama="{{ $item->judul }}">
+                                    Hapus
+                                </button>
                         </form>
                     </td>
                 </tr>
@@ -83,4 +80,26 @@
         </table>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

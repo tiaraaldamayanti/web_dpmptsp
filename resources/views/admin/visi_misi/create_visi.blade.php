@@ -9,7 +9,7 @@
   </a>
 </div>
 
-<div class="card mx-auto" style="max-width: 440px; width: 100%;">
+<div class="card mx-auto form-card">
   <div class="card-header bg-primary text-white py-2">
     Form Tambah Visi
   </div>
@@ -28,14 +28,35 @@
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-primary">Simpan</button>
+        <button type="submit" class="btn btn-primary btn-simpan">Simpan</button>
         <a href="{{ route('admin.visi_misi.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
+    @include('layouts.konfirmasi.tambah')
   </div>
 </div>
 
-{{-- CKEditor --}}
+{{-- CSS khusus form agar responsif --}}
+<style>
+  .form-card {
+    width: 100% !important;
+    max-width: 440px !important; /* default HP */
+  }
+
+  @media (min-width: 768px) {
+    .form-card {
+      max-width: 720px !important; /* tablet */
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .form-card {
+      max-width: 1000px !important; /* desktop */
+    }
+  }
+</style>
+
+{{-- CKEditor 5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -44,6 +65,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .create(document.querySelector('#deskripsi'))
         .then(newEditor => {
             editor = newEditor;
+
             const form = document.querySelector('form');
             form.addEventListener('submit', function(e) {
                 const data = editor.getData();
@@ -55,7 +77,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.querySelector('#deskripsi').value = data;
             });
         })
-        .catch(error => console.error(error));
+        .catch(error => {
+            console.error(error);
+        });
 });
 </script>
 @endsection

@@ -119,4 +119,22 @@ class GaleriController extends Controller
 
         return view('user.index', compact('galeri', 'galeriJs'));
     }
+
+
+public function userIndex(Request $request)
+{
+    $query = Galeri::query();
+
+    // Filter bulan
+    if($request->has('month') && $request->month) {
+        $query->whereMonth('created_at', date('m', strtotime($request->month)))
+              ->whereYear('created_at', date('Y', strtotime($request->month)));
+    }
+
+    // Pagination 6 item per halaman
+    $galeri = $query->orderBy('created_at', 'desc')->paginate(6);
+
+    return view('user.informasi.galeri', compact('galeri'));
+}
+
 }

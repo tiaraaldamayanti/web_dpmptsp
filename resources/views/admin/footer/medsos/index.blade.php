@@ -17,51 +17,18 @@
         padding: 12px 8px;
     }
 
-    .medsos-table td.text-start {
-        text-align: left;
-    }
+    .medsos-table td.text-start { text-align: left; }
 
-    /* Tipe media */
-    .medsos-table .col-tipe {
-        width: 25%;
-        font-weight: 500;
-    }
+    .medsos-table .col-tipe { width: 25%; font-weight: 500; }
+    .medsos-table .col-link { width: 50%; word-break: break-all; color: #0d6efd; }
+    .medsos-table .col-aksi { width: 25%; min-width: 120px; }
 
-    /* Link */
-    .medsos-table .col-link {
-        width: 50%;
-        word-break: break-all;
-        color: #0d6efd;
-    }
-
-    /* Aksi */
-    .medsos-table .col-aksi {
-        width: 25%;
-        min-width: 120px;
-    }
-
-    .action-buttons {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        width: 100%;
-    }
-
-    .action-buttons .btn {
-        font-size: 0.8rem;
-        padding: 4px 8px;
-        width: 100%;
-    }
+    .action-buttons { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+    .action-buttons .btn { font-size: 0.8rem; padding: 4px 8px; width: 100%; }
 
     @media (max-width: 768px) {
-        .medsos-table th, .medsos-table td {
-            font-size: 0.8rem;
-            padding: 8px 4px;
-        }
-        .action-buttons .btn {
-            font-size: 0.75rem;
-            padding: 3px 6px;
-        }
+        .medsos-table th, .medsos-table td { font-size: 0.8rem; padding: 8px 4px; }
+        .action-buttons .btn { font-size: 0.75rem; padding: 3px 6px; }
     }
 </style>
 
@@ -94,10 +61,13 @@
                         <td class="col-aksi">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.medsos.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('admin.medsos.destroy', $item->id) }}">
+                                <form action="{{ route('admin.medsos.destroy', $item->id) }}" method="POST">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->tipe }}">
+                                        Hapus
+                                    </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </td>
                     </tr>
@@ -110,4 +80,29 @@
         </table>
     </div>
 </div>
+
+{{-- SweetAlert2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
+
 @endsection

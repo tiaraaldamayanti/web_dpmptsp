@@ -9,17 +9,21 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up()
-{
-    Schema::create('artikel', function (Blueprint $table) {
-        $table->id();
-        $table->string('judul');
-        $table->text('isi');
-        $table->string('gambar')->nullable();
-        $table->date('tanggal');
-        $table->timestamps();
-    });
-}
+    public function up(): void
+    {
+        Schema::create('artikel', function (Blueprint $table) {
+            $table->id();
+            $table->string('judul');
+            $table->string('slug')->unique(); // slug unik kayak berita
+            $table->text('isi');
+            $table->string('gambar')->nullable();
+            $table->date('tanggal');
+            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('updated_by')->nullable();
+            $table->unsignedBigInteger('deleted_by')->nullable();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

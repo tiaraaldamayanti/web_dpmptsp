@@ -42,19 +42,19 @@ body {
   position: relative;
   background: #fff;
   padding: 15px;
-  width: 650px;          /* Lebar tetap container */
+  width: 650px;      
   border-radius: 8px;
   box-shadow: 0 4px 10px rgba(0,0,0,0.3);
   animation: fadeIn 0.5s ease-in-out;
-  text-align: center;    /* Biar isi tengah */
+  text-align: center;  
 }
 
 /* Gambar di popup */
 .popup-img {
-  width: 600px;          /* Lebar gambar tetap */
-  height: auto;          /* Proporsional */
+  width: 600px;      
+  height: auto; 
   display: block;
-  margin: 0 auto;        /* Tengah */
+  margin: 0 auto;
   border-radius: 6px;
 }
 
@@ -103,18 +103,18 @@ body {
 /* Scroll to Top Button */
 #scrollToTopBtn {
   position: fixed;
-  bottom: 110px; 
-  right: 40px;
+  bottom: 40px; /* lebih dekat ke bawah */
+  left: 30px;   /* pindah ke pojok kiri */
   z-index: 5000;
   background-color: #0d6efd;
   color: white;
   border: none;
   outline: none;
-  width: 40px;
-  height: 40px;
+  width: 55px;   /* ukuran lebih besar */
+  height: 55px;  /* ukuran lebih besar */
   border-radius: 50%;
   cursor: pointer;
-  font-size: 20px;
+  font-size: 24px; /* ikon lebih besar */
   display: none;
   justify-content: center;
   align-items: center;
@@ -122,9 +122,8 @@ body {
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
-
 #scrollToTopBtn:hover {
-  background-color: #084298; 
+  background-color: #084298;
   transform: scale(1.1);
 }
 
@@ -267,7 +266,7 @@ body {
             height: 40%;
             margin-bottom: 15px;
             object-fit: contain;
-            transition: filter 0.3s ease; /* Hanya transisi filter */
+            transition: filter 0.3s ease; 
             z-index: 1;
             position: relative;
         }
@@ -291,7 +290,7 @@ body {
         }
 
         .fitur-box:active {
-            transform: translateY(-10px); /* Hanya naik, tanpa scale */
+            transform: translateY(-10px);
         }
 
         /* Animasi masuk untuk card */
@@ -376,6 +375,28 @@ body {
   margin-bottom: 30px;
   padding-left: 150px;
 }
+
+/* Tambahan untuk animasi AOS maklumat */
+.maklumat-image[data-aos],
+.maklumat-container[data-aos],
+.maklumat-title-judul[data-aos] {
+    /* optional: smooth opacity & transform */
+    transition: opacity 1s ease, transform 1s ease;
+}
+
+/* Kalau mau jarak delay animasi bisa diatur via AOS sendiri */
+[data-aos="fade-left"] {
+    transform: translateX(-50px);
+}
+
+[data-aos="fade-right"] {
+    transform: translateX(50px);
+}
+
+[data-aos="fade-down"] {
+    transform: translateY(-30px);
+}
+
 
 /* Info Section (Announcement & Agenda) */
 .info-section {
@@ -527,6 +548,11 @@ body {
   to {opacity: 1; transform: scale(1);}
 }
 
+.info-header[data-aos],
+.info-box[data-aos],
+.info-item[data-aos] {
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
 
 /* Berita dan Artikel */
 .berita-terkini,
@@ -643,6 +669,11 @@ body {
   overflow: hidden;
 }
 
+.card-berita:hover,
+.card-artikel:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.15);
+}
 .btn-selengkapnya {
   display: inline-block;
   margin-top: 20px;
@@ -706,67 +737,8 @@ body {
   max-width: 500px;
 }
 
-/* Modal background */
-.modal {
-  display: none; 
-  position: fixed; 
-  z-index: 9999; 
-  left: 0;
-  top: 0;
-  width: 100%; 
-  height: 100%; 
-  overflow: auto;
-  background-color: rgba(0,0,0,0.6); 
-}
-
-/* Modal box */
-.modal-content {
-  background-color: #fff;
-  margin: 5% auto;
-  padding: 20px;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 1000px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-.modal-content img {
-  width: 70%;
-  max-height: 300px;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 15px;
-}
-
-.modal-content h3 {
-  margin-top: 15px;
-  margin-bottom: 15px;
-  font-size: 22px;
-  color: #333;
-}
-
-.modal-content p {
-  color: #555;
-  line-height: 1.6;
-}
-
-/* Close button */
-.close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.close:hover {
-  color: #333;
-}
-
-@keyframes fadeIn {
-  from {opacity: 0; transform: scale(0.9);}
-  to {opacity: 1; transform: scale(1);}
+.swiper-slide[data-aos] {
+  transition: transform 0.8s ease, opacity 0.8s ease;
 }
 
 /* Photo Activities Section */
@@ -883,20 +855,94 @@ body {
 .photo-next {
   background: rgba(0,0,0,0.4);
   color: #fff;
+  width: 40px;
+  height: 40px;
   border: none;
   margin-left: -30px;
   margin-right: -30px;
-  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
   padding: 8px 14px;
   border-radius: 50%;
   cursor: pointer;
+  transform: translateY(-50%);
   transition: background 0.3s ease;
 }
 
-.photo-prev:hover,
-.photo-next:hover {
-  background: rgba(0,0,0,0.7);
+/* === Photo Modal === */
+.photo-modal {
+  display: none; 
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: rgba(0,0,0,0.8);
 }
+
+.photo-modal .modal-content {
+  position: relative;
+  margin: 5% auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  max-width: 700px;
+  text-align: center;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.photo-modal img {
+  max-width: 90%;      
+  max-height: 80vh;    
+  width: auto;      
+  height: auto;
+  border-radius: 10px;
+  object-fit: contain;  .selengkapnya-link {
+  color: #000; /* default hitam */
+  font-weight: 400;
+  font-size: 14px;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.selengkapnya-link:hover {
+  color: #007bff; /* biru saat hover */
+  text-decoration: underline;
+  margin-bottom: 15px;
+}
+}
+
+
+.photo-modal .modal-info h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+  color: #002D62;
+}
+
+.photo-modal .modal-info p {
+  margin: 5px 0 0;
+  color: #555;
+}
+
+.photo-modal .close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from {opacity: 0; transform: scale(0.9);}
+  to {opacity: 1; transform: scale(1);}
+}
+
 
 /* Indikator titik */
 .slide-indicators {
@@ -917,6 +963,41 @@ body {
   background: #235284;
 }
 
+.photo-item[data-aos] {
+  transition: transform 0.8s ease, opacity 0.8s ease;
+}
+
+.galeri-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* indikator tetap di tengah */
+    margin-top: 12px;
+    gap: 20px; /* jarak antara indikator dan link */
+    position: relative;
+}
+
+.slide-indicators {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex: 1; /* agar indikator tetap di tengah */
+}
+
+.selengkapnya-wrapper {
+    position: absolute;
+    right: 35px; /* Selengkapnya di kanan */
+}
+
+.selengkapnya-link {
+    font-weight: 500;
+    color: #235284;
+    text-decoration: none;
+    transition: color 0.3s;
+}
+
+.selengkapnya-link:hover {
+    color: #1a3b6f;
+}
 
 /* Video Section */
 .video-section {
@@ -1027,6 +1108,33 @@ body {
   font-size: 12px;
   opacity: 0.9;
   color: #FFD700;
+}
+
+.video-main[data-aos], 
+.video-item[data-aos] {
+  transition: transform 0.8s ease, opacity 0.8s ease;
+}
+
+/* efek khusus fade-up-left */
+[data-aos="fade-up-left"] {
+  opacity: 0;
+  transform: translateX(-50px) translateY(50px) scale(0.95);
+}
+
+[data-aos="fade-up-left"].aos-animate {
+  opacity: 1;
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+/* efek zoom-in-up untuk video utama */
+[data-aos="zoom-in-up"] {
+  opacity: 0;
+  transform: translateY(50px) scale(0.9);
+}
+
+[data-aos="zoom-in-up"].aos-animate {
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 /* Statistics Section */

@@ -15,23 +15,23 @@
 
 <!-- Desktop Navbar -->
 <header class="header">
-  <div class="logo-left d-flex align-items-center">
-    {{-- Logo Kiri --}}
+  <div class="logo-left">
     @if($logo_kiri && $logo_kiri->file)
-      <img src="{{ asset('storage/'.$logo_kiri->file) }}" alt="Logo Kiri" class="logo me-2">
+      <img src="{{ asset('storage/'.$logo_kiri->file) }}" class="logo me-2">
     @endif
 
-    {{-- Deskripsi dari logo_kiri --}}
     @if($logo_kiri && $logo_kiri->deskripsi)
-      <span class="logo-title">{{ $logo_kiri->deskripsi }}</span>
+      <span class="logo-title">{!! $logo_kiri->deskripsi !!}</span>
     @endif
   </div>
 
-  {{-- Logo Kanan --}}
   @if($logo_kanan && $logo_kanan->file)
-    <img src="{{ asset('storage/'.$logo_kanan->file) }}" alt="Logo Kanan" class="logo-kanan">
+    <div class="logo-right">
+      <img src="{{ asset('storage/'.$logo_kanan->file) }}" class="logo-kanan">
+    </div>
   @endif
 </header>
+
 
 <nav class="nav">
   <ul>
@@ -46,7 +46,7 @@
         <li><a href="{{ route('tupoksi') }}">Tupoksi</a></li>
         <li><a href="{{ route('struktur') }}">Struktur Organisasi</a></li>
         <li><a href="{{ route('maklumat') }}">Maklumat</a></li>
-        <li><a href="#">Nilai IKM</a></li>
+        <li><a href="{{ route('NilaiIKM') }}">Nilai IKM</a></li>
       </ul>
     </li>
 
@@ -151,6 +151,32 @@
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 
 <script>
+// Lost Navbar 
+const header = document.querySelector('.header');
+  const nav = document.querySelector('.nav');
+
+  let timeout = null;
+
+  function hideNavbar() {
+    if (window.scrollY > 100) {
+      header.classList.add('hide');
+      nav.classList.add('hide');
+    }
+  }
+
+  function showNavbar() {
+    header.classList.remove('hide');
+    nav.classList.remove('hide');
+  }
+
+  window.addEventListener('scroll', () => {
+    showNavbar();
+    clearTimeout(timeout);
+    timeout = setTimeout(hideNavbar, 3000);
+  });
+
+  timeout = setTimeout(hideNavbar, 3000);
+  
 // Sidebar functionality
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');

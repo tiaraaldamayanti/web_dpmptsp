@@ -53,10 +53,11 @@
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-primary">Simpan</button>
+        <button type="submit" class="btn btn-primary btn-simpan">Simpan</button>
         <a href="{{ route('admin.penghargaan.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
+    @include('layouts.konfirmasi.tambah')
   </div>
 </div>
 

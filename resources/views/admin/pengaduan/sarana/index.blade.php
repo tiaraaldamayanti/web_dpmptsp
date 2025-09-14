@@ -36,10 +36,6 @@
     </div>
 </div>
 
-@if (session('success'))
-    <div class="alert alert-success py-2">{{ session('success') }}</div>
-@endif
-
 <div class="card p-3">
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle text-center" id="saranaTable">
@@ -63,15 +59,14 @@
                                    class="btn btn-warning btn-sm">
                                    <i class="fas fa-edit"></i>
                                 </a>
-                                <form action="{{ route('admin.pengaduan.sarana.destroy', $item->id) }}" 
-                                      method="POST" 
-                                      onsubmit="return confirm('Yakin hapus?')">
-                                    @csrf 
+                                <form action="{{ route('admin.pengaduan.sarana.destroy', $item->id) }}" method="POST" class="d-inline">
+                                    @csrf
                                     @method('DELETE')
-                                    <button class="btn btn-danger btn-sm">
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </td>
                     </tr>
@@ -100,4 +95,27 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
     });
 });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

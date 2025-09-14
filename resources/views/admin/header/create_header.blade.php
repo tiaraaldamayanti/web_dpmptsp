@@ -41,9 +41,10 @@
             {{-- Tombol --}}
             <div class="d-flex justify-content-end">
                 <a href="{{ route('admin.header.index') }}" class="btn btn-secondary me-2">Kembali</a>
-                <button type="submit" class="btn btn-primary">Simpan</button>
+                <button type="submit" class="btn btn-primary btn-simpan">Simpan</button>
             </div>
         </form>
+        @include('layouts.konfirmasi.tambah')
     </div>
 </div>
 
@@ -56,6 +57,30 @@
         } else {
             deskripsiWrapper.classList.add('d-none');
         }
+    });
+</script>
+
+{{-- CKEditor 5 --}}
+<script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        let deskripsiEditor;
+        ClassicEditor
+            .create(document.querySelector('#deskripsi'))
+            .then(newEditor => {
+                deskripsiEditor = newEditor;
+                const form = document.querySelector('form');
+                form.addEventListener('submit', function (e) {
+                    const data = deskripsiEditor.getData();
+                    if (document.getElementById('judul').value === 'logo_kiri' && data.trim() === '') {
+                        e.preventDefault();
+                        alert('Deskripsi wajib diisi jika memilih Logo Kiri!');
+                        return false;
+                    }
+                    document.querySelector('#deskripsi').value = data;
+                });
+            })
+            .catch(error => console.error(error));
     });
 </script>
 @endsection

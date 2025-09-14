@@ -49,9 +49,10 @@
 
             <div class="d-flex justify-content-end">
                 <a href="{{ route('admin.header.index') }}" class="btn btn-secondary me-2">Kembali</a>
-                <button type="submit" class="btn btn-primary">Perbarui</button>
+                <button type="submit" class="btn btn-warning btn-edit">Update</button>
             </div>
         </form>
+        @include('layouts.konfirmasi.edit')
     </div>
 </div>
 @endsection

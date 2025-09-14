@@ -15,23 +15,19 @@
         vertical-align: middle;
         text-align: center;
         padding: 12px 8px;
-        word-wrap: break-word; /* agar teks panjang wrap */
+        word-wrap: break-word;
     }
 
-    .tentang-table td.text-start {
-        text-align: left;
-    }
+    .tentang-table td.text-start { text-align: left; }
 
-    /* Deskripsi */
     .tentang-table .col-deskripsi {
         width: 75%;
         max-width: 75%;
         text-align: left;
-        white-space: normal; /* penting supaya wrap */
+        white-space: normal;
         word-break: break-word;
     }
 
-    /* Aksi */
     .tentang-table .col-aksi {
         width: 25%;
         min-width: 120px;
@@ -62,7 +58,6 @@
     }
 </style>
 
-
 <h2 class="mb-4">Tentang Kami</h2>
 
 <div class="card p-3">
@@ -72,13 +67,6 @@
             <i class="fas fa-plus me-1"></i> Tambah Tentang Kami
         </a>
     </div>
-
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
 
     <div class="table-responsive">
         <table class="table table-bordered table-sm mb-0 tentang-table">
@@ -91,14 +79,17 @@
             <tbody>
                 @forelse($tentang as $item)
                     <tr>
-                        <td class="text-start col-deskripsi">{{ $item->deskripsi ?? '-' }}</td>
+                        <td class="text-start col-deskripsi">{!! $item->deskripsi ?? '-' !!}</td>
                         <td class="col-aksi">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.tentang.edit', $item->id) }}" class="btn btn-warning btn-sm">Edit</a>
-                                <form method="POST" action="{{ route('admin.tentang.destroy', $item->id) }}">
+                                <form action="{{ route('admin.tentang.destroy', $item->id) }}" method="POST">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+                                        Hapus
+                                    </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </td>
                     </tr>
@@ -111,4 +102,29 @@
         </table>
     </div>
 </div>
+
+{{-- SweetAlert2 --}}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
+
 @endsection

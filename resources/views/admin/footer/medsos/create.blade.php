@@ -27,8 +27,9 @@
 
         <div class="d-flex justify-content-between">
             <a href="{{ route('admin.medsos.index') }}" class="btn btn-secondary">Kembali</a>
-            <button type="submit" class="btn btn-primary">Simpan</button>
+            <button type="submit" class="btn btn-primary btn-simpan">Simpan</button>
         </div>
     </form>
+    @include('layouts.konfirmasi.tambah')
 </div>
 @endsection

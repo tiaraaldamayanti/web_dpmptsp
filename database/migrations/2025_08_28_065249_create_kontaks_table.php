@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->enum('tipe', ['lokasi','telepon','web','email','jam'])->default('lokasi');
             $table->text('deskripsi')->nullable();
+            $table->string('link')->nullable()->after('deskripsi');
             $table->timestamps();
         });
     }

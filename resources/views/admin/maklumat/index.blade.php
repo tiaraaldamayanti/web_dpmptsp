@@ -10,10 +10,6 @@
     </a>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
-
 <div class="row">
     @forelse($maklumat as $item)
         <div class="col-lg-4 col-md-6 col-12 mb-4">
@@ -46,15 +42,14 @@
                     </a>
 
                     <!-- Hapus -->
-                    <form action="{{ route('admin.maklumat.destroy', $item->id) }}" 
-                          method="POST" 
-                          onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                    <form action="{{ route('admin.maklumat.destroy', $item->id) }}" method="POST" class="d-inline">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger">
-                            <i class="fas fa-trash me-1"></i> Hapus
+                        <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+                            <i class="fas fa-trash"></i>
                         </button>
                     </form>
+                    @include('layouts.konfirmasi.hapus')
                 </div>
             </div>
         </div>
@@ -99,4 +94,26 @@
         </div>
     @endforelse
 </div>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

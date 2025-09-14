@@ -16,10 +16,6 @@
     </a>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success">{{ session('success') }}</div>
-@endif
-
 @forelse($asnByYear as $tahun => $list)
     <div class="mb-5 p-3 border rounded bg-light">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -51,16 +47,14 @@
                                     <i class="fas fa-edit me-1"></i> Edit
                                 </a>
 
-                                <form action="{{ route('admin.asn_teladan.destroy', $item->id) }}" 
-                                      method="POST" 
-                                      class="d-inline"
-                                      onsubmit="return confirm('Yakin ingin menghapus sertifikat ini?')">
+                                <form action="{{ route('admin.asn_teladan.destroy', $item->id) }}" method="POST" class="d-inline">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">
-                                        <i class="fas fa-trash me-1"></i> Hapus
+                                    <button type="button" class="btn btn-danger btn-sm btn-hapus" data-nama="{{ $item->judul }}">
+                                        <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
+                                @include('layouts.konfirmasi.hapus')
                             </div>
                         </div>
                     </div>
@@ -109,4 +103,27 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
     });
 });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

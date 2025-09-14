@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit SOP')
+@section('title', 'Edit SOP - Admin DPMPTSP Cimahi')
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -9,11 +9,11 @@
   </a>
 </div>
 
-<div class="card mx-auto" style="max-width: 440px; width: 100%;">
-  <div class="card-header bg-primary text-white py-2">
+<div class="card mx-auto form-card">
+  <div class="card-header bg-warning text-dark py-2">
     Form Edit SOP
   </div>
-  <div class="card-body" style="max-height: 65vh; overflow-y: auto;">
+  <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
     <form action="{{ route('admin.sop.update', $sop->id) }}" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PUT')
@@ -40,9 +40,9 @@
         @enderror
 
         @if($sop->file)
-          <div class="mt-2">
-            <a href="{{ asset('uploads/' . $sop->file) }}" target="_blank" class="btn btn-sm btn-success">
-              Unduh File Lama
+          <div class="mt-2 text-center">
+            <a href="{{ asset('uploads/' . $sop->file) }}" target="_blank" class="btn btn-sm btn-info">
+              Unduh File Saat Ini
             </a>
           </div>
         @endif
@@ -58,12 +58,33 @@
       </div>
 
       <div class="d-flex justify-content-between">
-        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="submit" class="btn btn-warning btn-edit">Update</button>
         <a href="{{ route('admin.sop.index') }}" class="btn btn-secondary">Batal</a>
       </div>
     </form>
+    @include('layouts.konfirmasi.edit')
   </div>
 </div>
+
+{{-- CSS konsisten --}}
+<style>
+  .form-card {
+    width: 100% !important;
+    max-width: 440px !important; /* HP */
+  }
+
+  @media (min-width: 768px) {
+    .form-card {
+      max-width: 720px !important; /* Tablet */
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .form-card {
+      max-width: 1000px !important; /* Desktop */
+    }
+  }
+</style>
 
 {{-- CKEditor 5 --}}
 <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>

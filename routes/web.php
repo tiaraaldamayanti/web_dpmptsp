@@ -21,13 +21,16 @@ use App\Models\Sop;
 use App\Http\Controllers\Admin\RegulasiController;
 use App\Models\Regulasi;
 use App\Http\Controllers\Admin\BeritaController;
+use App\Models\Berita;
+use App\Http\Controllers\Admin\GaleriController;
 use App\Http\Controllers\Admin\ArtikelController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Admin\JenisLayananController;
 use App\Models\JenisLayanan;
 use App\Http\Controllers\Admin\PenghargaanController;
 use App\Http\Controllers\Admin\AsnTeladanController;
-
+use App\Http\Controllers\Admin\PengumumanController;
+use App\Http\Controllers\Admin\AgendaController;
 use App\Http\Controllers\Admin\PengaduanController;
 use App\Http\Controllers\Admin\MekanismePengaduanController;
 use App\Http\Controllers\Admin\SaranaPengaduanController;
@@ -71,25 +74,65 @@ Route::prefix('admin')->name('admin.')->group(function () {
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class)->parameters([
-        'berita' => 'berita'
-    ]);
+    Route::resource('berita', \App\Http\Controllers\Admin\BeritaController::class);
+
+    Route::patch('berita/{id}/publish', 
+        [\App\Http\Controllers\Admin\BeritaController::class, 'publish']
+    )->name('berita.publish');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
+    // Artikel
     Route::resource('artikel', ArtikelController::class);
+
+    // route tambahan publish/unpublish untuk artikel
+    Route::patch('artikel/{id}/publish',
+        [ArtikelController::class, 'publish']
+    )->name('artikel.publish');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::resource('pengumuman', \App\Http\Controllers\Admin\PengumumanController::class);
+
+    // route publish
+    Route::patch('pengumuman/{id}/publish', 
+        [\App\Http\Controllers\Admin\PengumumanController::class, 'publish']
+    )->name('pengumuman.publish');
+
+    // 🔹 route preview
+    Route::patch('pengumuman/{id}/popup',
+        [\App\Http\Controllers\Admin\PengumumanController::class, 'popup']
+    )->name('pengumuman.popup');
 });
 
-Route::resource('admin/agenda', App\Http\Controllers\Admin\AgendaController::class)->names('admin.agenda');
-
-Route::resource('admin/galeri', App\Http\Controllers\Admin\GaleriController::class)->names('admin.galeri');
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('video', VideoController::class);
+    Route::resource('agenda', \App\Http\Controllers\Admin\AgendaController::class);
+
+    // route tambahan publish/unpublish agenda
+    Route::patch('agenda/{id}/publish', 
+        [\App\Http\Controllers\Admin\AgendaController::class, 'publish']
+    )->name('agenda.publish');
+});
+
+
+// ================== ROUTE GALERI ==================
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::resource('galeri', \App\Http\Controllers\Admin\GaleriController::class);
+
+    Route::patch('galeri/{id}/publish',
+        [\App\Http\Controllers\Admin\GaleriController::class, 'publish']
+    )->name('galeri.publish');
+});
+
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Resource Video
+    Route::resource('video', \App\Http\Controllers\Admin\VideoController::class);
+
+    // Route tambahan untuk publish/unpublish video
+    Route::patch('video/{id}/publish', [\App\Http\Controllers\Admin\VideoController::class, 'publish'])
+        ->name('video.publish');
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -161,25 +204,50 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
 });
 
+/* INFORMASI USER */
+Route::get('/pengumuman', [PengumumanController::class, 'userIndex'])->name('pengumuman.index');
+Route::get('/artikel', [ArtikelController::class, 'userIndex'])->name('artikel.index');
+Route::get('/berita', [BeritaController::class, 'userIndex'])->name('berita.index');
+Route::get('/agenda', [AgendaController::class, 'userIndex'])->name('agenda.index');
+Route::get('/galeri', [\App\Http\Controllers\Admin\GaleriController::class, 'userIndex'])->name('galeri');
+
 Route::get('/', function () {
-    $videos = Video::latest()->get();
-    $pengumuman = Pengumuman::latest()->get();
-    $agenda = Agenda::latest()->get();
-    $galeri = Galeri::with('creator')->latest()->take(4)->get();
-    $artikel = Artikel::latest()->get();
+    $video = Video::where('is_published', true)
+                  ->orderBy('created_at', 'desc') // atau sesuai kebutuhan
+                  ->get();
+    $pengumuman = Pengumuman::where('is_published', true)
+    ->orderBy('tanggal', 'desc')
+    ->take(5)
+    ->get();
 
-    // Buat data untuk JS
-    $galeriJs = $galeri->map(function($item) {
-        return [
-            'judul' => $item->judul,
-            'foto'  => Storage::url($item->foto),
-            'tanggal' => $item->tanggal 
-                ? \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') 
-                : ($item->creator ? $item->creator->created_at->format('Y-m-d') : $item->created_at->format('Y-m-d')),
-        ];
-    });
+    $agenda = Agenda::where('is_published', true)
+        ->orderBy('tanggal', 'desc')
+        ->take(5)
+        ->get();
+    $berita = Berita::where('is_published', true)
+        ->orderBy('tanggal', 'desc')
+        ->get();
 
-    return view('user.index', compact('videos', 'pengumuman', 'agenda', 'galeri', 'artikel', 'galeriJs'));
+    $galeri = Galeri::where('is_published', true)
+                    ->orderBy('tanggal', 'desc')
+                    ->take(4)
+                    ->get();
+
+    $galeriJs = Galeri::where('is_published', true)
+                  ->orderBy('tanggal', 'desc')
+                  ->get();
+
+    $artikel = Artikel::where('is_published', true)
+        ->orderBy('tanggal', 'desc')
+        ->get();
+
+        // Hanya yang di-set sebagai popup *dan* sudah dipublish
+    $popupPengumuman = Pengumuman::where('is_popup', true)
+        ->orderBy('tanggal', 'desc')
+        ->take(5)
+        ->get();
+
+    return view('user.index', compact('video', 'pengumuman','popupPengumuman', 'agenda', 'berita', 'galeri', 'artikel', 'galeriJs'));
 });
 
 
@@ -227,15 +295,9 @@ Route::get('/dashboardperizinan', function () {
     return view('user.perizinan.dashboardperizinan');
 })->name('dashboardperizinan');
 
-Route::get('/sop', function () {
-    $sop = Sop::latest()->get();
-    return view('user.perizinan.sop', compact('sop'));
-})->name('sop');
+Route::get('/sop', [SopController::class, 'userIndex'])->name('sop');
 
-Route::get('/regulasi', function () {
-    $regulasi = Regulasi::latest()->get(); // atau ->paginate(10)
-    return view('user.perizinan.regulasi', compact('regulasi'));
-})->name('regulasi');
+Route::get('/regulasi', [RegulasiController::class, 'userIndex'])->name('regulasi');
 
 // route untuk user
 Route::get('/penghargaan', [PenghargaanController::class, 'userIndex'])

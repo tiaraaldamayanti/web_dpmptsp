@@ -39,9 +39,9 @@
       <div class="mb-3">
         <label class="form-label">Tanggal Kegiatan</label>
         <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
-               value="{{ old('tanggal', $galeri->tanggal ? $galeri->tanggal->format('Y-m-d') : '') }}">
+              value="{{ old('tanggal', $galeri->tanggal ? \Carbon\Carbon::parse($galeri->tanggal)->format('Y-m-d') : '') }}">
         @error('tanggal')
-            <div class="text-danger mt-1">{{ $message }}</div>
+              <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
       </div>
 

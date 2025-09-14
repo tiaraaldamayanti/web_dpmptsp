@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sejarah - DPMPTSP Cimahi</title>
     <link rel="stylesheet" href="{{ asset('css/profil/sejarah.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    
 </head>
 <body>
 @include('layouts.navbar')

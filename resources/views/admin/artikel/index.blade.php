@@ -106,6 +106,16 @@
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
+                                <form action="{{ route('admin.artikel.publish', $item->id) }}" 
+                                      method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            class="btn btn-sm {{ $item->is_published ? 'btn-success' : 'btn-secondary' }}"
+                                            title="{{ $item->is_published ? 'Unpublish' : 'Publish' }}">
+                                        <i class="fas {{ $item->is_published ? 'fa-check' : 'fa-upload' }}"></i>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

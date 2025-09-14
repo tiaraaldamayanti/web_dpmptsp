@@ -11,15 +11,15 @@ return new class extends Migration
      */
     public function up()
 {
-    Schema::table('profil', function (Blueprint $table) {
-        $table->string('gambar')->nullable()->after('nama'); // sesuaikan posisi setelah kolom 'nama'
+    Schema::table('pengumuman', function (Blueprint $table) {
+        $table->boolean('is_popup')->default(false)->after('is_published');
     });
 }
 
 public function down()
 {
-    Schema::table('profil', function (Blueprint $table) {
-        $table->dropColumn('gambar');
+    Schema::table('pengumuman', function (Blueprint $table) {
+        $table->dropColumn('is_popup');
     });
 }
 

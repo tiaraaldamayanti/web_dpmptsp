@@ -6,6 +6,7 @@
 <h3 class="section-title mb-3">Daftar Berita</h3>
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
     <!-- Left: Data per page -->
     <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
         <label for="perPage" class="mb-0">Tampilkan:</label>
@@ -50,7 +51,7 @@
                         <td>{{ ($berita->currentPage() - 1) * $berita->perPage() + $index + 1 }}</td>
                         <td>
                             @if($item->gambar)
-                                <img src="{{ asset('storage/' . $item->gambar) }}"
+                                <img src="{{ asset('uploads/berita/' . $item->gambar) }}"
                                      alt="Gambar"
                                      class="img-thumbnail"
                                      style="max-width: 80px; max-height: 80px; object-fit: cover;">
@@ -87,15 +88,21 @@
                         </td>
                         <td>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
+
+                                <!-- Lihat -->
                                 <button type="button" class="btn btn-primary btn-sm"
                                         data-bs-toggle="modal"
                                         data-bs-target="#modalBerita{{ $item->id }}">
                                     <i class="fas fa-eye"></i>
                                 </button>
+
+                                <!-- Edit -->
                                 <a href="{{ route('admin.berita.edit', $item->id) }}"
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
                                 </a>
+
+                                <!-- Hapus -->
                                 <form action="{{ route('admin.berita.destroy', $item->id) }}"
                                       method="POST"
                                       onsubmit="return confirm('Yakin ingin menghapus berita ini?')"
@@ -104,6 +111,18 @@
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">
                                         <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+
+                                <!-- Publish/Unpublish -->
+                                <form action="{{ route('admin.berita.publish', $item->id) }}" 
+                                      method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            class="btn btn-sm {{ $item->is_published ? 'btn-success' : 'btn-secondary' }}"
+                                            title="{{ $item->is_published ? 'Unpublish' : 'Publish' }}">
+                                        <i class="fas {{ $item->is_published ? 'fa-check' : 'fa-upload' }}"></i>
                                     </button>
                                 </form>
                             </div>
@@ -148,7 +167,7 @@
 
                                     @if($item->gambar)
                                         <div class="mb-3 text-center">
-                                            <img src="{{ asset('storage/' . $item->gambar) }}" 
+                                            <img src="{{ asset('uploads/berita/' . $item->gambar) }}" 
                                                  alt="Gambar Berita" 
                                                  class="img-fluid rounded shadow-sm">
                                         </div>

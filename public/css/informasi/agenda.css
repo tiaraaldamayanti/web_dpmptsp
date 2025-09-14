@@ -1,0 +1,237 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9f9f9;
+}
+
+/* Section Container */
+.agenda-section .container {
+    max-width: 900px;
+    margin: 0 auto 40px;
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 16px;
+}
+
+/* Judul */
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 140px;
+    margin-bottom: 15px;
+    gap: 12px;
+}
+
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+    color: #333;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px;
+}
+
+/* Filter */
+.filter-wrapper {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.filter-month {
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 14px;
+}
+
+/* Grid */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.col {
+    flex: 1 1 calc(33.333% - 20px);
+}
+
+@media (max-width: 768px) {
+    .col { flex: 1 1 100%; }
+}
+
+/* Card Agenda */
+.agenda-card {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.agenda-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+}
+
+.agenda-judul {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #000000;
+    margin-bottom: 8px;
+}
+
+.agenda-tanggal {
+    font-size: 0.9rem;
+    color: #888;
+    margin-bottom: 12px;
+}
+
+.agenda-desc {
+    flex-grow: 1;
+    margin-bottom: 12px;
+}
+
+.btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background-color: #0d6efd;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.3s;
+}
+
+.btn:hover {
+    background-color: #0056b3;
+}
+
+/* Modal */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1050;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 600px;
+    position: relative;
+    max-height: 80vh;
+    overflow-y: auto;
+    text-align: center;
+}
+
+.close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+}
+
+.modal h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+    color: #333;
+    font-size: 1.5em;
+}
+
+.modal .agenda-tanggal {
+    font-weight: bold;
+    color: #666;
+    margin-bottom: 15px;
+    font-size: 0.9em;
+}
+
+.modal .agenda-body {
+    line-height: 1.6;
+    color: #444;
+    text-align: center; /* isi tetap rata kiri agar mudah dibaca */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .judul-wrapper { margin-top: 100px; }
+    .judul { font-size: 18px; }
+    .agenda-section .container { width: 95%; padding: 20px; }
+}
+
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: nowrap; /* jangan turun ke bawah */
+    list-style: none;
+    padding: 0;
+    gap: 6px;
+}
+
+.pagination .page-item {
+    display: inline-block;
+}
+
+.pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: #f0f0f0;
+    color: #333;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background: #007bff;
+    color: #fff;
+}
+
+.pagination .active .page-link {
+    background: #007bff;
+    color: #fff;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.pagination .disabled .page-link {
+    background: #e0e0e0;
+    color: #aaa;
+    pointer-events: none;
+}

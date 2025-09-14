@@ -130,13 +130,17 @@
   color: #002147;
 }
 
+/* PERBAIKAN: Hilangkan animasi yang menyebabkan gerakan */
 .header, .nav {
-  transition: top 1s ease, opacity 1s ease;
+  /* HAPUS transition yang menyebabkan gerakan */
+  /* transition: top 1s ease, opacity 1s ease; */
 }
 
 .header.hide, .nav.hide {
-  top: -100px;    
-  opacity: 0;     
+  /* HAPUS animasi hide yang menyebabkan gerakan */
+  /* top: -100px; */
+  /* opacity: 0; */
+  display: none; /* Gunakan display none untuk hide tanpa animasi */
 }
 
 /* Sidebar */
@@ -169,6 +173,7 @@
 .sidebar-header h3{
   margin-left: 15px;
 }
+
 .sidebar-close {
   font-size: 24px;
   cursor: pointer;
@@ -243,7 +248,6 @@
 .sidebar-menu li a:hover {
   color: #2563eb; 
 }
-
 
 /* Overlay */
 .sidebar-overlay {

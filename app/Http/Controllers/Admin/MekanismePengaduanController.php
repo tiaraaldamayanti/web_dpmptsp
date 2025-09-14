@@ -19,7 +19,6 @@ class MekanismePengaduanController extends Controller
 
     public function userIndex()
     {
-        // Ambil semua data mekanisme tanpa pagination agar mudah ditampilkan di user
         $mekanisme = \App\Models\SaranaPengaduan::latest()->get();
 
         return view('user.mekanisme.mekanisme', compact('mekanisme'));

@@ -9,7 +9,6 @@ use App\Models\JangkaPengaduan;
 
 class PengaduanController extends Controller
 {
-    // Dashboard admin
     public function index()
     {
         return view('admin.pengaduan.index');

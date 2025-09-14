@@ -58,7 +58,6 @@
                                 </small>
                             @endif
                             <br>
-
                             Diedit: {{ $item->updater->name ?? '-' }}
                             @if($item->updated_at && $item->updated_by)
                                 <br><small class="text-muted">
@@ -66,7 +65,6 @@
                                 </small>
                             @endif
                             <br>
-
                             Dihapus: {{ $item->deleter->name ?? '-' }}
                             @if($item->deleted_at && $item->deleted_by)
                                 <br><small class="text-muted">
@@ -93,6 +91,16 @@
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-danger btn-sm">
                                         <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                                <form action="{{ route('admin.agenda.publish', $item->id) }}" 
+                                      method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            class="btn btn-sm {{ $item->is_published ? 'btn-success' : 'btn-secondary' }}"
+                                            title="{{ $item->is_published ? 'Unpublish' : 'Publish' }}">
+                                        <i class="fas {{ $item->is_published ? 'fa-check' : 'fa-upload' }}"></i>
                                     </button>
                                 </form>
                             </div>

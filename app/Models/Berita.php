@@ -6,13 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Berita extends Model
 {
-    protected $table = 'beritas'; // pastikan nama tabel sesuai
+    protected $table = 'beritas'; 
     protected $fillable = [
         'judul', 'isi', 'gambar', 'tanggal',
+        'is_published',   
         'created_by', 'updated_by', 'deleted_by'
     ];
 
-    // relasi ke admin
+    protected $casts = [
+        'is_published' => 'boolean',
+    ];
+
     public function creator()
     {
         return $this->belongsTo(\App\Models\Admin::class, 'created_by');

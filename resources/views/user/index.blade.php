@@ -45,7 +45,6 @@
 
   <!-- font googleapis css -->
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans&display=swap" rel="stylesheet">
-
 </head>
 
 <body>
@@ -53,19 +52,70 @@
   <!-- Navbar -->
   @include('layouts.navbar')
 
-  <!-- Popup -->
-<div id="infoModal" class="popup">
-  <div class="popup-content">
-    <div class="popup-header">
-      <i class="fas fa-info-circle"></i>
-      <h3>PENGUMUMAN</h3>
-      <span class="popup-close">&times;</span>
+<!-- Popup Modal -->
+<div id="maklumatModal" class="popup">
+    <div class="popup-content">
+        <div class="popup-header">
+            <div class="header-left">
+                <i class="fas fa-info-circle"></i>
+                <h3>PENGUMUMAN</h3>
+            </div>
+            <span class="popup-close">&times;</span>
+        </div>
+        
+        <div class="popup-body">
+            <!-- Custom Slider Container -->
+            <div class="custom-slider-container">
+                <div class="custom-slider" id="customSlider">
+                    @foreach($popupPengumuman as $key => $item)
+                        <div class="slider-item" data-index="{{ $key }}">
+                            <div class="pengumuman-card">
+                                @if($item->gambar)
+                                    <div class="card-image">
+                                        <img src="{{ asset('uploads/pengumuman/'.$item->gambar) }}" 
+                                             alt="Gambar {{ $item->judul }}" 
+                                             class="img-fluid">
+                                    </div>
+                                @endif
+                                
+                                <div class="card-content">
+                                    <h4>{{ $item->judul }}</h4>
+                                    <p class="date-info">
+                                        <i class="fa-regular fa-calendar"></i>
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+                                    </p>
+                                    @if($item->deskripsi)
+                                        <p class="description">
+                                            {{ Str::limit($item->deskripsi, 200) }}
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Custom Navigation Controls -->
+                @if($popupPengumuman->count() > 1)
+                    <button class="slider-button slider-prev" id="prevBtn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-button slider-next" id="nextBtn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    
+                    <!-- Custom Indicators -->
+                    <div class="slider-indicators" id="sliderIndicators">
+                        @foreach($popupPengumuman as $key => $item)
+                            <button class="indicator @if($key==0) active @endif" data-slide="{{ $key }}"></button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
     </div>
-    <div class="popup-body">
-      <img src="{{ asset('img/maklumat.jpg') }}" alt="Promo" class="popup-img">
-    </div>
-  </div>
 </div>
+
 
   <!-- Hero Section -->
   <section class="hero">
@@ -140,7 +190,7 @@
 <!-- Pengumuman dan Agenda (info) -->
 <section class="info-section">
   <div class="info-container">
-    
+
     <!-- ANNOUNCEMENT -->
     <div class="info-wrapper">
       <div class="info-header">
@@ -152,15 +202,26 @@
           @forelse($pengumuman as $item)
             <div class="info-item">
               <span class="info-date">
-                <i class="bi bi-calendar-event me-1"></i>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
-              <span class="info-text"
-                    onclick="showModal('{{ addslashes($item->judul) }}', '{{ addslashes($item->isi) }}')">
+                <i class="bi bi-calendar-event me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}
+              </span>
+              <span class="info-text info-trigger"
+                    data-title="{{ $item->judul }}"
+                    data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}"
+                    data-body="{!! htmlspecialchars($item->isi) !!}"
+                    data-gambar="{{ $item->gambar ? asset('uploads/pengumuman/'.$item->gambar) : '' }}">
                 <strong>{{ $item->judul }}</strong>
               </span>
             </div>
           @empty
             <div class="info-item text-muted">Belum ada pengumuman.</div>
           @endforelse
+        </div>
+
+        <div class="info-footer mt-2" style="background-color:#DCDCDC; padding:10px; border-radius:5px; text-align:right;">
+          <a href="{{ route('pengumuman.index') }}" class="selengkapnya-link">
+            Selengkapnya <i class="fas fa-arrow-right"></i>
+          </a>
         </div>
       </div>
     </div>
@@ -173,11 +234,15 @@
       </div>
       <div class="info-box">
         <div class="info-list">
-          @forelse($agenda as $item)
+          @forelse($agenda ?? [] as $item)
             <div class="info-item">
-              <span class="info-date">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
-              <span class="info-text"
-                    onclick="showModal('{{ addslashes($item->judul) }}', '{{ addslashes($item->deskripsi) }}')">
+              <span class="info-date">
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}
+              </span>
+              <span class="info-text info-trigger"
+                    data-title="{{ $item->judul }}"
+                    data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}"
+                    data-body="{!! htmlspecialchars($item->isi) !!}">
                 <strong>{{ $item->judul }}</strong>
               </span>
             </div>
@@ -185,24 +250,26 @@
             <div class="info-item text-muted">Belum ada agenda.</div>
           @endforelse
         </div>
+
+        <div class="info-footer mt-2" style="background-color:#DCDCDC; padding:10px; border-radius:5px; text-align:right;">
+          <a href="{{ route('agenda.index') }}" class="selengkapnya-link">
+            Selengkapnya <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
       </div>
     </div>
 
   </div>
 </section>
 
-<!-- Modal Pengumuman dan Agenda-->
-<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="infoModalLabel"></h5>
-        <span class="close">&times;</span>
-      </div>
-      <div class="modal-body" id="infoModalBody"></div>
-      <div class="modal-footer">
-      </div>
-    </div>
+<!-- Modal Pengumuman dan Agenda -->
+<div id="infoModal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h3 id="infoModalLabel"></h3>
+    <p id="infoModalTanggal" style="font-weight: bold; color: #666; margin-bottom: 15px;"></p>
+    <div id="infoModalGambar" class="mb-3 text-center"></div>
+    <div id="infoModalBody"></div>
   </div>
 </div>
 
@@ -216,44 +283,56 @@
 
     <div class="swiper berita-swiper">
       <div class="swiper-wrapper">
-        @forelse ($berita as $item)
-        <div class="swiper-slide">
-          <div class="card-berita">
-            @if($item->gambar)
-              <img src="{{ asset('storage/' . $item->gambar) }}" alt="Berita">
-            @else
-              <img src="{{ asset('img/no-image.png') }}" alt="Berita">
-            @endif
+        @php
+          $beritaPublished = $berita->filter(fn($b) => $b->is_published);
+        @endphp
 
-            <p class="tanggal">
-              <i class="fa fa-calendar-alt me-1"></i>
-                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
-            <h4>{{ $item->judul }}</h4>
-            <p class="excerpt">
-              {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
-            </p>
-            <a href="#"
-              class="btn-selengkapnya"
-              data-judul="{{ $item->judul }}"
-              data-isi="{{ strip_tags($item->isi) }}"
-              data-gambar="{{ $item->gambar ? asset('storage/' . $item->gambar) : asset('img/no-image.png') }}">
-              Selengkapnya
-            </a>
+        @forelse ($beritaPublished as $item)
+          <div class="swiper-slide">
+            <div class="card-berita">
+              {{-- Thumbnail --}}
+              @if($item->gambar)
+                <img src="{{ asset('uploads/berita/' . $item->gambar) }}" alt="Gambar {{ $item->judul }}">
+              @else
+                <img src="{{ asset('img/no-image.png') }}" alt="Gambar {{ $item->judul }}">
+              @endif
+
+              {{-- Tanggal --}}
+              <p class="tanggal">
+                <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+              </p>
+
+              {{-- Judul --}}
+              <h4>{{ $item->judul }}</h4>
+
+              {{-- Excerpt isi --}}
+              <p class="excerpt">
+                {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
+              </p>
+
+              <!-- Tombol Selengkapnya (modal/detail) -->
+              <a href="javascript:void(0);"
+                 class="btn-selengkapnya"
+                 data-judul="{{ $item->judul }}"
+                 data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}"
+                 data-isi="{{ e($item->isi) }}"
+                 data-gambar="{{ $item->gambar ? asset('uploads/berita/' . $item->gambar) : asset('img/no-image.png') }}">
+                Selengkapnya
+              </a>
+            </div>
           </div>
-        </div>
         @empty
           <div class="no-berita">Belum ada berita.</div>
         @endforelse
       </div>
     </div>
-  </div>
-  <!-- Modal -->
-  <div id="beritaModal" class="modal">
-    <div class="modal-content">
-      <span class="close">&times;</span>
-      <img id="modalGambar" src="" alt="Gambar Berita">
-      <h3 id="modalJudul"></h3>
-      <p id="modalIsi"></p>
+
+    <!-- Selengkapnya global -->
+    <div class="info-footer mt-2" style="padding:20px; text-align:right;">
+      <a href="{{ route('berita.index') }}" class="selengkapnya-link">
+        Selengkapnya <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
   </div>
 </section>
@@ -268,88 +347,99 @@
 
     <div class="swiper artikel-swiper">
       <div class="swiper-wrapper">
-        @forelse ($artikel as $item)
-        <div class="swiper-slide">
-          <div class="card-artikel">
-            @if($item->gambar)
-              <img src="{{ asset('storage/' . $item->gambar) }}" alt="artikel">
-            @else
-              <img src="{{ asset('img/no-image.png') }}" alt="artikel">
-            @endif
+        @php
+          $artikelPublished = $artikel->filter(fn($a) => $a->is_published);
+        @endphp
 
-            <p class="tanggal">
-              <i class="fa fa-calendar-alt me-1"></i>
-                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
-            <h4>{{ $item->judul }}</h4>
-            <p class="excerpt">
-              {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
-            </p>
-            <a href="#"
-              class="btn-selengkapnya"
-              data-judul="{{ $item->judul }}"
-              data-isi="{{ strip_tags($item->isi) }}"
-              data-gambar="{{ $item->gambar ? asset('storage/' . $item->gambar) : asset('img/no-image.png') }}">
-              Selengkapnya
-            </a>
+        @forelse ($artikelPublished as $item)
+          <div class="swiper-slide">
+            <div class="card-artikel">
+              @if($item->gambar)
+                <img src="{{ asset('storage/' . $item->gambar) }}" alt="artikel">
+              @else
+                <img src="{{ asset('img/no-image.png') }}" alt="artikel">
+              @endif
+
+              <p class="tanggal">
+                <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+              </p>
+
+              <h4>{{ $item->judul }}</h4>
+
+              <p class="excerpt">
+                {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
+              </p>
+
+              <a href="#"
+                 class="btn-selengkapnya"
+                 data-judul="{{ $item->judul }}"
+                 data-isi="{{ strip_tags($item->isi) }}"
+                 data-gambar="{{ $item->gambar ? asset('storage/' . $item->gambar) : asset('img/no-image.png') }}">
+                Selengkapnya
+              </a>
+            </div>
           </div>
-        </div>
         @empty
           <div class="no-artikel">Belum ada artikel.</div>
         @endforelse
       </div>
     </div>
-  </div>
-  <!-- Modal -->
-  <div id="artikelModal" class="modal">
-    <div class="modal-content">
-      <span class="close">&times;</span>
-      <img id="modalGambar" src="" alt="Gambar artikel">
-      <h3 id="modalJudul"></h3>
-      <p id="modalIsi"></p>
+
+    <div class="info-footer mt-2" style="padding:20px; text-align:right;">
+      <a href="{{ route('artikel.index') }}" class="selengkapnya-link">
+        Selengkapnya <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
   </div>
+
 </section>
 
 
+
 <!-- Photo Activities Section -->
-<div id="galeri-data" data-galeri='@json($galeriJs)'></div>
+<div id="galeri-data" 
+     data-galeri='@json($galeriJs->where("is_published", true)->values())'></div>
 
 <div class="photo-section">
-    <h2 class="section-title">FOTO KEGIATAN</h2>
+  <h2 class="section-title">FOTO KEGIATAN</h2>
 
-    @if($galeri->count() > 0)
-        <div class="slider-wrapper">
-            <div class="slider-btn prev photo-prev">&#10094;</div>
-            <div class="slider-btn next photo-next">&#10095;</div>
+  @php
+    $galeriPublished = $galeri->filter(fn($g) => $g->is_published);
+  @endphp
 
-            <div class="photo-grid">
-                @foreach($galeri->take(4) as $index => $item)
-                    <div class="photo-item photo{{ $index + 1 }}">
-                        <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->judul }}">
-                        <div class="photo-overlay">
-                            <div class="photo-title">{{ $item->judul }}</div>
-                            <div class="photo-date">
-                                Raw: {{ $item->tanggal ?? 'NULL' }}
-                                <br>
-                                Tampil: 
-                                {{ $item->tanggal 
-                                    ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') 
-                                    : ($item->created_at 
-                                        ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i') 
-                                        : '-') }}
-                            </div>
-                        </div>
-                    </div>
-                @endforeach
+  @if($galeriPublished->count() > 0)
+    <div class="slider-wrapper">
+      <div class="slider-btn prev photo-prev">&#10094;</div>
+      <div class="slider-btn next photo-next">&#10095;</div>
+
+      <div class="photo-grid">
+        @foreach($galeriPublished->take(4) as $index => $item)
+          <div class="photo-item photo">
+            <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->judul }}">
+            <div class="photo-overlay">
+              <div class="photo-title">{{ $item->judul }}</div>
+              <div class="photo-date">
+                Raw: {{ $item->tanggal ?? 'NULL' }} <br>
+                Tampil:
+                {{ $item->tanggal
+                    ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y')
+                    : ($item->created_at
+                        ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i')
+                        : '-') }}
+              </div>
             </div>
-        </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
 
-        <div class="slide-indicators"></div>
-    @else
-        <div class="text-center py-5">
-            <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
-        </div>
-    @endif
+    <div class="slide-indicators"></div>
+  @else
+    <div class="text-center py-5">
+      <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
+    </div>
+  @endif
 </div>
 
 
@@ -357,12 +447,17 @@
 <div class="video-section">
   <h2 class="section-title">VIDEO KEGIATAN</h2>
 
+  @php
+    // Filter video yang sudah di-publish
+    $videosPublished = $videos->filter(fn($v) => $v->is_published);
+  @endphp
+
   <div class="video-grid">
     <!-- Video Utama -->
     <div class="video-main">
-      @if($videos->count() > 0)
+      @if($videosPublished->count() > 0)
         @php
-          $first = $videos->first();
+          $first = $videosPublished->first();
           $firstId = getYoutubeId($first->link_youtube);
         @endphp
 
@@ -384,7 +479,7 @@
 
     <!-- Video Sidebar -->
     <div class="video-sidebar">
-      @foreach($videos->skip(1) as $video)
+      @foreach($videosPublished->skip(1) as $video)
         @php $id = getYoutubeId($video->link_youtube); @endphp
         @if($id)
           <div class="video-item" data-video="https://www.youtube.com/embed/{{ $id }}">
@@ -398,6 +493,12 @@
       @endforeach
     </div>
   </div>
+
+  @if($videosPublished->count() == 0)
+    <div class="text-center py-5">
+      <p class="text-muted">Belum ada video kegiatan yang tersedia.</p>
+    </div>
+  @endif
 </div>
 
 <!-- Statistics Section -->
@@ -456,106 +557,271 @@
 
 <!-- JavaScript -->
 <script>
-  document.addEventListener('DOMContentLoaded', function () {
-    const popup = document.getElementById('infoModal');
-    const closeBtn = document.querySelector('.popup-close');
+document.addEventListener('DOMContentLoaded', function () {
+    // Modal Maklumat
+    const maklumat = document.getElementById('maklumatModal');
+    const closeBtn = maklumat.querySelector('.popup-close');
 
-    // Selalu tampilkan popup setiap load
-    popup.style.display = 'flex';
+    // Tampilkan modal saat halaman di-load
+    maklumat.style.display = 'flex';
 
+    // Tutup modal saat klik tombol close
     closeBtn.addEventListener('click', function () {
-      popup.style.display = 'none';
+        maklumat.style.display = 'none';
     });
 
-    popup.addEventListener('click', function (e) {
-      if (e.target === popup) {
-        popup.style.display = 'none';
-      }
+    // Tutup modal saat klik di luar konten
+    maklumat.addEventListener('click', function (e) {
+        if (e.target === maklumat) {
+            maklumat.style.display = 'none';
+        }
     });
-  });
-    // Video Kegiatan
-    document.addEventListener('DOMContentLoaded', function () {
-        const mainVideo = document.getElementById('main-video');
-        const videoItems = document.querySelectorAll('.video-item');
+});
 
-        videoItems.forEach(item => {
-            item.addEventListener('click', () => {
-                const url = item.getAttribute('data-video');
-                if (url && mainVideo) {
-                    mainVideo.src = url;
+// Pop Up Pengumuman
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('maklumatModal');
+    const closeBtn = modal.querySelector('.popup-close');
+    const slider = document.getElementById('customSlider');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const indicators = document.querySelectorAll('.indicator');
+    const slides = document.querySelectorAll('.slider-item');
 
-                    // Highlight aktif
-                    document.querySelectorAll('.video-item.active')
-                        .forEach(a => a.classList.remove('active'));
-                    item.classList.add('active');
-                }
-            });
-        });
-    });
+    let currentSlide = 0;
+    const totalSlides = slides.length;
+    let isAnimating = false; // Prevent rapid clicking
 
-    // Foto
-    const galeriDataEl = document.getElementById('galeri-data');
-    const galeriData = JSON.parse(galeriDataEl.dataset.galeri);
-    console.log(galeriData);
-
-    // Convert galeri data ke sets of 4
-    const photoSets = [];
-    const itemsPerSet = 4;
-
-    for (let i = 0; i < galeriData.length; i += itemsPerSet) {
-        const set = {};
-        const chunk = galeriData.slice(i, i + itemsPerSet);
-
-        chunk.forEach((item, index) => {
-            set[`photo${index + 1}`] = {
-                img: `storage/${item.foto}`,
-                title: item.judul,
-                date: item.tanggal
-            };
-        });
-
-        photoSets.push(set);
-    }
-
-    let currentIndex = 0;
-    const photoGrid = document.querySelector('.photo-grid');
-    const indicators = document.querySelector('.slide-indicators');
-    const prevBtn = document.querySelector('.photo-prev');
-    const nextBtn = document.querySelector('.photo-next');
-
-    function updatePhotoGrid() {
-        if (photoSets.length === 0) return;
-
-        const currentSet = photoSets[currentIndex];
-        const items = photoGrid.querySelectorAll('.photo-item');
-
-        items.forEach(item => item.style.display = 'none');
-
-        Object.keys(currentSet).forEach((photoKey, index) => {
-            if (items[index]) {
-                const photoData = currentSet[photoKey];
-                const item = items[index];
-
-                item.style.display = 'block';
-                const img = item.querySelector('img');
-                const title = item.querySelector('.photo-title');
-                const date = item.querySelector('.photo-date');
-
-                if (img && photoData) {
-                    img.src = `{{ asset('') }}${photoData.img}`;
-                    img.alt = photoData.title;
-                }
-                if (title && photoData) title.textContent = photoData.title;
-                if (date && photoData) date.textContent = photoData.date;
-            }
-        });
-
-        if (indicators) {
-            indicators.querySelectorAll('.indicator').forEach((dot, i) => {
-                dot.classList.toggle('active', i === currentIndex);
-            });
+    function initSlider() {
+        if (totalSlides > 0) {
+            updateSlider();
         }
     }
+
+    function updateSlider() {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        if (slider && totalSlides > 0) {
+            const translateValue = -(currentSlide * 100);
+            slider.style.transform = `translateX(${translateValue}%)`;
+        }
+
+        indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === currentSlide);
+        });
+
+        setTimeout(() => {
+            isAnimating = false;
+        }, 600);
+    }
+
+    function goToSlide(slideIndex) {
+        if (slideIndex >= 0 && slideIndex < totalSlides && slideIndex !== currentSlide) {
+            currentSlide = slideIndex;
+            updateSlider();
+        }
+    }
+
+    function nextSlide() {
+        if (isAnimating) return;
+        currentSlide = (currentSlide + 1) % totalSlides;
+        updateSlider();
+    }
+
+    function prevSlide() {
+        if (isAnimating) return;
+        currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+        updateSlider();
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            prevSlide();
+        });
+    }
+    
+    if (nextBtn) {
+        nextBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            nextSlide();
+        });
+    }
+
+    indicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', (e) => {
+            e.preventDefault();
+            goToSlide(index);
+        });
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (modal.style.display === 'block') {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                nextSlide();
+            }
+        }
+    });
+
+    document.querySelectorAll('.maklumat-trigger').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => {
+                initSlider();
+            }, 100);
+        });
+    });
+
+    function closeModal() {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        currentSlide = 0;
+        isAnimating = false;
+        setTimeout(() => {
+            updateSlider();
+        }, 100);
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', closeModal);
+    }
+
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'block') {
+            closeModal();
+        }
+    });
+
+    initSlider();
+});
+
+// Modal Pengumuman & Agenda
+document.addEventListener('DOMContentLoaded', function() {
+    const infoModal = document.getElementById('infoModal');
+    const infoCloseBtn = infoModal.querySelector('.close');
+    const imageContainer = document.getElementById('infoModalGambar');
+
+    document.querySelectorAll('.info-trigger').forEach(function(el) {
+        el.addEventListener('click', function(e) {
+            e.preventDefault();
+            const title = this.dataset.title;
+            const tanggal = this.dataset.tanggal;
+            const body = this.dataset.body;
+            const gambar = this.dataset.gambar;
+
+            document.getElementById('infoModalLabel').textContent = title || 'Judul tidak tersedia';
+            document.getElementById('infoModalTanggal').textContent = tanggal || 'Tanggal tidak tersedia';
+            document.getElementById('infoModalBody').innerHTML = body || 'Deskripsi tidak tersedia';
+
+            if (gambar && gambar.trim() !== '') {
+                imageContainer.innerHTML = `<img src="${gambar}" alt="${title}" style="max-width:100%; height:auto; border-radius:10px;">`;
+                imageContainer.style.display = 'block';
+            } else {
+                imageContainer.innerHTML = '';
+                imageContainer.style.display = 'none';
+            }
+
+            infoModal.style.display = 'block';
+        });
+    });
+
+    infoCloseBtn.addEventListener('click', function() {
+        infoModal.style.display = 'none';
+    });
+
+    window.addEventListener('click', function(e) {
+        if (e.target === infoModal) {
+            infoModal.style.display = 'none';
+        }
+    });
+});
+
+// Video Kegiatan
+document.addEventListener('DOMContentLoaded', function () {
+    const mainVideo = document.getElementById('main-video');
+    const videoItems = document.querySelectorAll('.video-item');
+
+    videoItems.forEach(item => {
+        item.addEventListener('click', () => {
+            const url = item.getAttribute('data-video');
+            if (url && mainVideo) {
+                mainVideo.src = url;
+                document.querySelectorAll('.video-item.active').forEach(a => a.classList.remove('active'));
+                item.classList.add('active');
+            }
+        });
+    });
+});
+
+// Foto Galeri
+const galeriDataEl = document.getElementById('galeri-data');
+const galeriData = JSON.parse(galeriDataEl.dataset.galeri);
+
+const photoSets = [];
+const itemsPerSet = 4;
+
+for (let i = 0; i < galeriData.length; i += itemsPerSet) {
+    const set = {};
+    const chunk = galeriData.slice(i, i + itemsPerSet);
+    chunk.forEach((item, index) => {
+        set[`photo${index + 1}`] = {
+            img: `storage/${item.foto}`,
+            title: item.judul,
+            date: item.tanggal
+        };
+    });
+    photoSets.push(set);
+}
+
+let currentIndex = 0;
+const photoGrid = document.querySelector('.photo-grid');
+const indicators = document.querySelector('.slide-indicators');
+const prevBtn = document.querySelector('.photo-prev');
+const nextBtn = document.querySelector('.photo-next');
+
+function updatePhotoGrid() {
+    if (photoSets.length === 0) return;
+
+    const currentSet = photoSets[currentIndex];
+    const items = photoGrid.querySelectorAll('.photo-item');
+
+    items.forEach(item => item.style.display = 'none');
+
+    Object.keys(currentSet).forEach((photoKey, index) => {
+        if (items[index]) {
+            const photoData = currentSet[photoKey];
+            const item = items[index];
+
+            item.style.display = 'block';
+            const img = item.querySelector('img');
+            const title = item.querySelector('.photo-title');
+            const date = item.querySelector('.photo-date');
+
+            if (img && photoData) img.src = `{{ asset('') }}${photoData.img}`;
+            if (title && photoData) title.textContent = photoData.title;
+            if (date && photoData) date.textContent = photoData.date;
+        }
+    });
+
+    if (indicators) {
+        indicators.querySelectorAll('.indicator').forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentIndex);
+        });
+    }
+}
 
     // Buat indikator
     if (photoSets.length > 1) {
@@ -681,13 +947,21 @@
         testImg.src = images[currentIndex];
     }
 
-    // Pengumuman dan Agenda
-    function showModal(judul, isi) {
-        document.getElementById('infoModalLabel').innerText = judul;
-        document.getElementById('infoModalBody').innerHTML = isi.replace(/\n/g, '<br>');
-        var infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
-        infoModal.show();
-    }
+  // Pengumuman dan Agenda
+  document.querySelectorAll('.info-trigger').forEach(el => {
+    el.addEventListener('click', function() {
+        const title = this.dataset.title;
+        const body = this.dataset.body;
+
+        // Set konten modal
+        document.getElementById('infoModalLabel').innerText = title;
+        document.getElementById('infoModalBody').innerHTML = body;
+
+        // Tampilkan modal menggunakan Bootstrap
+        const modal = new bootstrap.Modal(document.getElementById('infoModal'));
+        modal.show();
+    });
+  });
 
     // Berita dan Artikel
     const sliderInterval = setInterval(showNextImage, intervalTime);
@@ -787,17 +1061,17 @@
         });
     });
 </script>
+
 <script type="text/javascript">
-    (function () {
-      let s1 = document.createElement('script'),
+(function () {
+    let s1 = document.createElement('script'),
         s0 = document.getElementsByTagName('script')[0];
-      s1.async = true;
-      s1.src = 'https://livechat.ocaindonesia.co.id/widget-min.js';
-      s1.setAttribute('license',
-      '67625b51abfc560021e956e1');
-      s0.parentNode.insertBefore(s1, s0);
-    })();
-  </script>
+    s1.async = true;
+    s1.src = 'https://livechat.ocaindonesia.co.id/widget-min.js';
+    s1.setAttribute('license', '67625b51abfc560021e956e1');
+    s0.parentNode.insertBefore(s1, s0);
+})();
+</script>
 
 </body> 
 </html>

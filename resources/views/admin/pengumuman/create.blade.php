@@ -14,7 +14,7 @@
     Form Tambah Pengumuman
   </div>
   <div class="card-body" style="max-height: 67vh; overflow-y: auto;">
-    <form action="{{ route('admin.pengumuman.store') }}" method="POST">
+    <form action="{{ route('admin.pengumuman.store') }}" method="POST" enctype="multipart/form-data">
       @csrf
 
       <div class="mb-3">
@@ -33,6 +33,16 @@
         <textarea class="form-control @error('isi') is-invalid @enderror" 
                   id="isi" name="isi">{{ old('isi') }}</textarea>
         @error('isi')
+          <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
+      </div>
+
+      <div class="mb-3">
+        <label for="gambar" class="form-label">Gambar</label>
+        <input type="file" 
+              class="form-control @error('gambar') is-invalid @enderror" 
+              id="gambar" name="gambar" accept="image/*">
+        @error('gambar')
           <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
       </div>

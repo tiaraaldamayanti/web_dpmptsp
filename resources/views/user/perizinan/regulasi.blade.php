@@ -6,8 +6,10 @@
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/perizinan/regulasi.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
+
     <!-- Navbar -->
     @include('layouts.navbar')
 
@@ -37,9 +39,16 @@
                         <td>{!! $item->deskripsi !!}</td>
                         <td>
                             @if($item->file)
+                                <!-- Tombol Lihat (mata) -->
                                 <a href="{{ asset('uploads/regulasi/'.$item->file) }}" 
-                                   class="btn-unduh" target="_blank">
-                                    Unduh
+                                   class="btn-aksi" target="_blank" title="Lihat File">
+                                    <i class="fa-solid fa-eye"></i>
+                                </a>
+
+                                <!-- Tombol Unduh (download) -->
+                                <a href="{{ asset('uploads/regulasi/'.$item->file) }}" 
+                                   class="btn-aksi" download title="Unduh File">
+                                    <i class="fa-solid fa-download"></i>
                                 </a>
                             @else
                                 <span class="text-muted">Tidak ada file</span>
@@ -55,6 +64,10 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    <div class="pagination-wrapper">
+        {{ $regulasi->onEachSide(1)->links('vendor.pagination.bootstrap-5') }}
     </div>
 
     <!-- Footer -->
@@ -100,5 +113,6 @@
             }
         });
     </script>
+
 </body>
 </html>

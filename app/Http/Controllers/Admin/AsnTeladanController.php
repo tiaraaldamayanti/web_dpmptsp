@@ -16,10 +16,10 @@ class AsnTeladanController extends Controller
     }
 
     public function userIndex()
-{
-    $asnByYear = \App\Models\AsnTeladan::orderBy('tahun', 'asc')->get()->groupBy('tahun');
-    return view('user.perizinan.asnteladan', compact('asnByYear'));
-}
+    {
+        $asnByYear = \App\Models\AsnTeladan::orderBy('tahun', 'asc')->get()->groupBy('tahun');
+        return view('user.perizinan.asnteladan', compact('asnByYear'));
+    }
 
     public function create()
     {

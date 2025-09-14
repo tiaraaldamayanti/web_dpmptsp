@@ -16,6 +16,12 @@ class RegulasiController extends Controller
         return view('admin.regulasi.index', compact('regulasi'));
     }
 
+    public function userIndex(Request $request)
+    {
+        $regulasi = Regulasi::latest()->paginate(8);
+        return view('user.perizinan.regulasi', compact('regulasi'));
+    }
+
     public function create()
     {
         return view('admin.regulasi.create');

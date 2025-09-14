@@ -14,6 +14,7 @@ class Artikel extends Model
         'isi',
         'gambar',
         'tanggal',
+        'is_published',
         'created_by',
         'updated_by',
         'deleted_by'

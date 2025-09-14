@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Galeri;
 use Illuminate\Support\Facades\Auth;
+use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Storage;
 
 class GaleriController extends Controller
@@ -44,7 +45,8 @@ class GaleriController extends Controller
 
         Galeri::create($data);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Data galeri berhasil ditambahkan.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Data galeri berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -76,7 +78,31 @@ class GaleriController extends Controller
 
         $galeri->update($data);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil diperbarui.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Foto berhasil diperbarui.');
+    }
+
+    public function publish($id)
+    {
+        $galeri = Galeri::findOrFail($id);
+
+        $galeri->is_published = !$galeri->is_published;
+        $galeri->updated_by   = Auth::guard('admin')->id();
+        $galeri->save();
+
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => $galeri->is_published ? 'publish' : 'unpublish',
+            'model'       => 'Galeri',
+            'model_id'    => $galeri->id,
+            'description' => ($galeri->is_published ? 'Publish' : 'Unpublish') .
+                             ' galeri: ' . $galeri->judul,
+        ]);
+
+        return redirect()->back()->with(
+            'success',
+            $galeri->is_published ? 'Galeri berhasil dipublish!' : 'Galeri berhasil di-unpublish!'
+        );
     }
 
     public function destroy($id)
@@ -92,31 +118,8 @@ class GaleriController extends Controller
 
         $galeri->delete();
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil dihapus.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Foto berhasil dihapus.');
     }
 
-    /**
-     * Tampilkan galeri untuk user (foto + tanggal)
-     */
-    public function showUser()
-    {
-        $galeri = Galeri::latest()->get();
-
-        // Buat array JS untuk Blade
-        $galeriJs = $galeri->map(function ($item) {
-            return [
-                'judul'   => $item->judul,
-                'foto'    => $item->foto
-                                ? asset('storage/' . $item->foto)
-                                : asset('img/no-image.png'),
-                'tanggal' => $item->tanggal
-                                ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y')
-                                : ($item->created_at
-                                    ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i')
-                                    : '-'),
-            ];
-        });
-
-        return view('user.index', compact('galeri', 'galeriJs'));
-    }
 }

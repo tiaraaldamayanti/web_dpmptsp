@@ -10,7 +10,6 @@ class Agenda extends Model
     protected $table = 'agenda';
     protected $fillable = ['judul', 'isi', 'tanggal', 'created_by', 'updated_by', 'deleted_by'];
     
-   // Relasi ke Admin
     public function creator()
     {
         return $this->belongsTo(Admin::class, 'created_by');

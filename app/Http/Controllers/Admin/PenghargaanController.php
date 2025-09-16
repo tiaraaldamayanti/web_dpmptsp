@@ -8,9 +8,6 @@ use App\Models\Penghargaan;
 
 class PenghargaanController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index(Request $request)
     {
         $perPage     = $request->input('perPage', 10); // default 10

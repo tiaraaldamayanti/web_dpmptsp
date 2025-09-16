@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Galeri;
 use Illuminate\Support\Facades\Auth;
+use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Storage;
 
 class GaleriController extends Controller
@@ -37,6 +38,7 @@ class GaleriController extends Controller
 
         $data = $request->only(['judul', 'deskripsi', 'tanggal']);
         $data['created_by'] = Auth::guard('admin')->id();
+        $data['is_published'] = 0;
 
         if ($request->hasFile('foto')) {
             $data['foto'] = $request->file('foto')->store('galeri', 'public');
@@ -44,7 +46,8 @@ class GaleriController extends Controller
 
         Galeri::create($data);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Data galeri berhasil ditambahkan.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Data galeri berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -76,7 +79,31 @@ class GaleriController extends Controller
 
         $galeri->update($data);
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil diperbarui.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Foto berhasil diperbarui.');
+    }
+
+    public function publish($id)
+    {
+        $galeri = Galeri::findOrFail($id);
+
+        $galeri->is_published = !$galeri->is_published;
+        $galeri->updated_by   = Auth::guard('admin')->id();
+        $galeri->save();
+
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => $galeri->is_published ? 'publish' : 'unpublish',
+            'model'       => 'Galeri',
+            'model_id'    => $galeri->id,
+            'description' => ($galeri->is_published ? 'Publish' : 'Unpublish') .
+                             ' galeri: ' . $galeri->judul,
+        ]);
+
+        return redirect()->back()->with(
+            'success',
+            $galeri->is_published ? 'Galeri berhasil dipublish!' : 'Galeri berhasil di-unpublish!'
+        );
     }
 
     public function destroy($id)
@@ -92,7 +119,8 @@ class GaleriController extends Controller
 
         $galeri->delete();
 
-        return redirect()->route('admin.galeri.index')->with('success', 'Foto berhasil dihapus.');
+        return redirect()->route('admin.galeri.index')
+                         ->with('success', 'Foto berhasil dihapus.');
     }
 
     /**
@@ -125,8 +153,11 @@ public function userIndex(Request $request)
 {
     $query = Galeri::query();
 
+    // Hanya galeri yang sudah dipublish
+    $query->where('is_published', 1);
+
     // Filter bulan
-    if($request->has('month') && $request->month) {
+    if ($request->has('month') && $request->month) {
         $query->whereMonth('created_at', date('m', strtotime($request->month)))
               ->whereYear('created_at', date('Y', strtotime($request->month)));
     }

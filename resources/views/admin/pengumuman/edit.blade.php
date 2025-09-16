@@ -14,7 +14,7 @@
     Form Edit Pengumuman
   </div>
   <div class="card-body" style="max-height: 67vh; overflow-y: auto;">
-    <form action="{{ route('admin.pengumuman.update', $pengumuman->id) }}" method="POST">
+    <form action="{{ route('admin.pengumuman.update', $pengumuman->id) }}" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PUT')
 
@@ -34,6 +34,24 @@
         <textarea id="isi" name="isi" 
                   class="form-control @error('isi') is-invalid @enderror">{{ old('isi', $pengumuman->isi) }}</textarea>
         @error('isi')
+          <div class="text-danger mt-1">{{ $message }}</div>
+        @enderror
+      </div>
+
+      <div class="mb-3">
+        <label for="gambar" class="form-label">Gambar</label>
+        <input type="file" 
+              class="form-control @error('gambar') is-invalid @enderror" 
+              id="gambar" name="gambar" accept="image/*">
+
+        @if($pengumuman->gambar)
+          <div class="mt-2">
+          <img src="{{ asset('uploads/pengumuman/'.$pengumuman->gambar) }}" 
+              alt="Gambar Pengumuman" width="150" class="rounded">
+          </div>
+        @endif
+
+        @error('gambar')
           <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
       </div>

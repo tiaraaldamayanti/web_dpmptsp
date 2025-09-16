@@ -63,6 +63,18 @@
     </li>
 
     <li>
+      <a href="#"><i class="fas fa-info-circle"></i> Informasi</a>
+      <ul>
+        <li><a href="{{ route('pengumuman.index') }}">Pengumuman</a></li>
+        <li><a href="{{ route('artikel.index') }}">Artikel</a></li>
+        <li><a href="{{ route('berita.index') }}">Berita</a></li>
+        <li><a href="{{ route('agenda.index') }}">Agenda</a></li>
+        <li><a href="{{ route('galeri.index') }}">Galeri</a></li>
+        <li><a href="{{ route('video.index') }}">Video</a></li>
+      </ul>
+    </li>
+
+    <li>
       <a href="#"><i class="fas fa-chart-line"></i> Penanaman Modal</a>
       <ul>
         <li><a href="#">Perkembangan Investasi Kota Cimahi</a></li>
@@ -124,6 +136,18 @@
           <li><a href="{{ route('regulasi') }}">Regulasi</a></li>
           <li><a href="{{ route('penghargaan') }}">Penghargaan</a></li>
           <li><a href="{{ route('asnteladan') }}">ASN Teladan</a></li>
+        </ul>
+      </li>
+
+      <li class="has-dropdown" onclick="toggleDropdown(this)">
+        <a href="#"><i class="fas fa-info-circle"></i> Informasi</a>
+        <ul class="sidebar-dropdown">
+          <li><a href="{{ route('pengumuman.index') }}">Pengumuman</a></li>
+          <li><a href="{{ route('artikel.index') }}">Artikel</a></li>
+          <li><a href="{{ route('berita.index') }}">Berita</a></li>
+          <li><a href="{{ route('agenda.index') }}">Agenda</a></li>
+          <li><a href="{{ route('galeri.index') }}">Galeri</a></li>
+          <li><a href="{{ route('video.index') }}">Video</a></li>
         </ul>
       </li>
 

@@ -15,4 +15,3 @@ class Kontak extends Model
         'link', 
     ];
 }
-

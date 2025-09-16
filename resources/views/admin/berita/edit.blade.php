@@ -14,14 +14,14 @@
     Form Edit Berita
   </div>
   <div class="card-body" style="max-height: 70vh; overflow-y: auto;">
-    <form action="{{ route('admin.berita.update', $berita->id) }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('admin.berita.update', $item->id) }}" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PUT')
 
       <div class="mb-3">
         <label class="form-label">Judul Berita</label>
         <input type="text" name="judul" class="form-control @error('judul') is-invalid @enderror"
-               value="{{ old('judul', $berita->judul) }}" required>
+               value="{{ old('judul', $item->judul) }}" required>
         @error('judul')
             <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
@@ -29,7 +29,7 @@
 
       <div class="mb-3">
         <label class="form-label">Isi Berita</label>
-        <textarea id="isiBerita" name="isi" class="form-control @error('isi') is-invalid @enderror">{{ old('isi', $berita->isi) }}</textarea>
+        <textarea id="isiBerita" name="isi" class="form-control @error('isi') is-invalid @enderror">{{ old('isi', $item->isi) }}</textarea>
         @error('isi')
             <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
@@ -48,17 +48,17 @@
         <div class="col-md-6">
           <label class="form-label">Tanggal Berita</label>
           <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
-                 value="{{ old('tanggal', $berita->tanggal) }}" required>
+                 value="{{ old('tanggal', $item->tanggal) }}" required>
           @error('tanggal')
               <div class="text-danger mt-1">{{ $message }}</div>
           @enderror
         </div>
       </div>
 
-      @if($berita->gambar)
+      @if($item->gambar)
         <div class="mb-3 text-center">
           <small class="d-block mb-1 text-muted">Gambar saat ini:</small>
-          <img src="{{ asset('storage/' . $berita->gambar) }}" 
+          <img src="{{ asset('uploads/berita/' . $item->gambar) }}" 
                alt="Gambar Berita"
                class="img-fluid rounded shadow-sm"
                style="max-height: 250px; object-fit: contain;">

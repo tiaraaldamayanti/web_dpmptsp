@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Video extends Model
 {
     protected $table = 'video';
-    protected $fillable = ['judul', 'deskripsi', 'link_youtube', 'created_by', 'updated_by', 'deleted_by'];
+    protected $fillable = ['judul', 'deskripsi', 'link_youtube', 'is_published', 'created_by', 'updated_by', 'deleted_by'];
 
     // Relasi ke admin pembuat
     public function creator()

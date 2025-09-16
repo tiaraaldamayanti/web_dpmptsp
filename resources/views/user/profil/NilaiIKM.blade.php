@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/profil/NilaiIKM.css') }}">
     <script src="https://code.highcharts.com/highcharts.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+    
 </head>
 <body>
 @include('layouts.navbar')
@@ -27,10 +29,10 @@
             </div>
 
             <div class="button-container">
-                <a href="https://drive.cimahikota.go.id/s/STbqaqp3iyY7cW7" class="ikm-button" target="_blank">
+                <a href="https://siprimabersih.cimahikota.go.id/skor-survey-kepuasan-masyarakat/tables" class="ikm-button" target="_blank">
                     <i class="fas fa-poll"></i> Survei Kepuasan Masyarakat
                 </a>
-                <a href="#" class="ikm-button" target="_blank">
+                <a href="https://siprimabersih.cimahikota.go.id/indeks-penilaian-korupsi" class="ikm-button" target="_blank">
                     <i class="fas fa-shield-alt"></i> Survei Persepsi Anti Korupsi
                 </a>
             </div>

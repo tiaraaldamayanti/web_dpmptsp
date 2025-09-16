@@ -9,8 +9,14 @@ class Artikel extends Model
 {
     protected $table = 'artikel'; 
     protected $fillable = [
-        'judul', 'slug', 'isi', 'gambar', 'tanggal',
-        'created_by', 'updated_by', 'deleted_by'
+        'judul',
+        'isi',
+        'gambar',
+        'tanggal',
+        'is_published',
+        'created_by',
+        'updated_by',
+        'deleted_by'
     ];
 
     protected static function booted()

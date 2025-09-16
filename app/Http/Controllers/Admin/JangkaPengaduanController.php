@@ -9,14 +9,13 @@ use Illuminate\Support\Facades\Storage;
 
 class JangkaPengaduanController extends Controller
 {
+    public function index(Request $request)
+    {
+        $perPage = $request->input('perPage', 10);
+        $data = JangkaPengaduan::latest()->paginate($perPage);
 
-public function index(Request $request)
-{
-    $perPage = $request->input('perPage', 10);
-    $data = JangkaPengaduan::latest()->paginate($perPage);
-
-    return view('admin.pengaduan.jangka.index', compact('data'));
-}
+        return view('admin.pengaduan.jangka.index', compact('data'));
+    }
 
     public function create()
     {
@@ -39,7 +38,8 @@ public function index(Request $request)
             'file' => $path
         ]);
 
-        return redirect()->route('admin.pengaduan.jangka.index')->with('success', 'Data berhasil ditambahkan');
+        return redirect()->route('admin.pengaduan.jangka.index')
+                         ->with('success', 'Data berhasil ditambahkan');
     }
 
     public function edit(JangkaPengaduan $jangka)
@@ -52,8 +52,8 @@ public function index(Request $request)
         $request->validate([
             'file' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048'
         ], [
-            'file.mimes'    => 'Format file harus JPG, JPEG, PNG, atau PDF.',
-            'file.max'      => 'Ukuran file maksimal 2MB.',
+            'file.mimes' => 'Format file harus JPG, JPEG, PNG, atau PDF.',
+            'file.max'   => 'Ukuran file maksimal 2MB.',
         ]);
 
         if ($request->hasFile('file')) {
@@ -64,7 +64,8 @@ public function index(Request $request)
 
         $jangka->save();
 
-        return redirect()->route('admin.pengaduan.jangka.index')->with('success', 'Data berhasil diperbarui');
+        return redirect()->route('admin.pengaduan.jangka.index')
+                         ->with('success', 'Data berhasil diperbarui');
     }
 
     public function destroy(JangkaPengaduan $jangka)
@@ -72,6 +73,7 @@ public function index(Request $request)
         Storage::disk('public')->delete($jangka->file);
         $jangka->delete();
 
-        return redirect()->route('admin.pengaduan.jangka.index')->with('success', 'Data berhasil dihapus');
+        return redirect()->route('admin.pengaduan.jangka.index')
+                         ->with('success', 'Data berhasil dihapus');
     }
 }

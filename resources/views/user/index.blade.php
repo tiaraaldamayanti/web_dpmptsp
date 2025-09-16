@@ -1,5 +1,5 @@
 @php
-    // =========================
+        // =========================
     // Hero Section
     // =========================
     use App\Models\Hero;
@@ -46,7 +46,6 @@
     if (!isset($videos)) {
         $videos = Video::latest()->get();
     }
-
     function getYoutubeId($url) {
         preg_match(
             '/(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|embed)\/|.*[?&]v=)|youtu\.be\/)([a-zA-Z0-9_-]{11})/',
@@ -100,28 +99,79 @@
   <!-- Navbar -->
   @include('layouts.navbar')
 
-  <!-- Popup -->
-  <div id="infoModal" class="popup">
+<!-- Popup Modal -->
+<div id="maklumatModal" class="popup">
     <div class="popup-content">
-      <div class="popup-header">
-        <i class="fas fa-info-circle"></i>
-        <h3>PENGUMUMAN</h3>
-        <span class="popup-close">&times;</span>
-      </div>
-      <div class="popup-body">
-        <img src="{{ asset('img/maklumat.jpg') }}" alt="Promo" class="popup-img">
-      </div>
-    </div>
-  </div>
+        <div class="popup-header">
+            <div class="header-left">
+                <i class="fas fa-info-circle"></i>
+                <h3>PENGUMUMAN</h3>
+            </div>
+            <span class="popup-close">&times;</span>
+        </div>
+        
+        <div class="popup-body">
+            <!-- Custom Slider Container -->
+            <div class="custom-slider-container">
+                <div class="custom-slider" id="customSlider">
+                    @foreach($popupPengumuman as $key => $item)
+                        <div class="slider-item" data-index="{{ $key }}">
+                            <div class="pengumuman-card">
+                                @if($item->gambar)
+                                    <div class="card-image">
+                                        <img src="{{ asset('uploads/pengumuman/'.$item->gambar) }}" 
+                                             alt="Gambar {{ $item->judul }}" 
+                                             class="img-fluid">
+                                    </div>
+                                @endif
+                                
+                                <div class="card-content">
+                                    <h4>{{ $item->judul }}</h4>
+                                    <p class="date-info">
+                                        <i class="fa-regular fa-calendar"></i>
+                                        {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+                                    </p>
+                                    @if($item->deskripsi)
+                                        <p class="description">
+                                            {{ Str::limit($item->deskripsi, 200) }}
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
 
-  <!-- Tombol Scroll to Top -->
+                <!-- Custom Navigation Controls -->
+                @if($popupPengumuman->count() > 1)
+                    <button class="slider-button slider-prev" id="prevBtn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="slider-button slider-next" id="nextBtn">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    
+                    <!-- Custom Indicators -->
+                    <div class="slider-indicators" id="sliderIndicators">
+                        @foreach($popupPengumuman as $key => $item)
+                            <button class="indicator @if($key==0) active @endif" data-slide="{{ $key }}"></button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tombol Scroll to Top -->
   <button id="scrollToTopBtn" title="Kembali ke atas">
     <i class="fas fa-arrow-up"></i>
   </button>
 
   <!-- Hero Section -->
   <section class="hero">
-      <div id="hero-data" data-images='@json($heroImageUrls)' style="display: none;"></div>
+      <div id="hero-data" data-images="{{ json_encode($heroImageUrls, JSON_HEX_APOS|JSON_HEX_QUOT) }}" style="display:none;"></div>
+
       <img id="hero-image" src="{{ $firstHeroUrl }}" alt="Hero Image" style="transition: opacity 1s ease;">
       <div class="hero-fallback">
           <h1>Dinas Penanaman Modal dan Pelayanan Terpadu Satu Pintu</h1>
@@ -189,184 +239,255 @@
     </div>
   </div>
 
-  <!-- Pengumuman dan Agenda (info) -->
-  <section class="info-section">
-    <div class="info-container">
-      
-      <!-- ANNOUNCEMENT -->
-      <div class="info-wrapper">
-        <div class="info-header" data-aos="fade-down">
-          <i class="fas fa-bullhorn"></i>
-          <h3>PENGUMUMAN</h3>
-        </div>
-        <div class="info-box" data-aos="fade-up" data-aos-delay="100">
-          <div class="info-list">
-            @forelse($pengumuman as $item)
-              <div class="info-item" data-aos="fade-up" data-aos-delay="200">
-                <span class="info-date">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
-                <span class="info-text"
-                      onclick="showModal('{{ addslashes($item->judul) }}', '{{ addslashes($item->isi) }}')">
-                  <strong>{{ $item->judul }}</strong>
-                </span>
-              </div>
-            @empty
-              <div class="info-item text-muted" data-aos="fade-up">Belum ada pengumuman.</div>
-            @endforelse
-          </div>
-        </div>
-      </div>
+<!-- Pengumuman dan Agenda (info) -->
+<section class="info-section">
+  <div class="info-container" data-aos="fade-up">
 
-      <!-- AGENDA -->
-      <div class="info-wrapper">
-        <div class="info-header" data-aos="fade-down">
-          <i class="fas fa-clipboard-list"></i>
-          <h3>AGENDA</h3>
+    <!-- ANNOUNCEMENT -->
+    <div class="info-wrapper">
+      <div class="info-header">
+        <i class="fas fa-bullhorn"></i>
+        <h3>PENGUMUMAN</h3>
+      </div>
+      <div class="info-box">
+        <div class="info-list">
+          @forelse($pengumuman as $item)
+            <div class="info-item">
+              <span class="info-date">
+                <i class="bi bi-calendar-event me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}
+              </span>
+              <span class="info-text info-trigger"
+                    data-title="{{ $item->judul }}"
+                    data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}"
+                    data-body="{!! htmlspecialchars($item->isi) !!}"
+                    data-gambar="{{ $item->gambar ? asset('uploads/pengumuman/'.$item->gambar) : '' }}">
+                <strong>{{ $item->judul }}</strong>
+              </span>
+            </div>
+          @empty
+            <div class="info-item text-muted">Belum ada pengumuman.</div>
+          @endforelse
         </div>
-        <div class="info-box" data-aos="fade-up" data-aos-delay="100">
-          <div class="info-list">
-            @forelse($agenda as $item)
-              <div class="info-item" data-aos="fade-up" data-aos-delay="200">
-                <span class="info-date">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}</span>
-                <span class="info-text"
-                      onclick="showModal('{{ addslashes($item->judul) }}', '{{ addslashes($item->deskripsi) }}')">
-                  <strong>{{ $item->judul }}</strong>
-                </span>
-              </div>
-            @empty
-              <div class="info-item text-muted" data-aos="fade-up">Belum ada agenda.</div>
-            @endforelse
-          </div>
+
+        <div class="info-footer mt-2" style="background-color:#DCDCDC; padding:10px; border-radius:5px; text-align:right;">
+          <a href="{{ route('pengumuman.index') }}" class="selengkapnya-link">
+            Selengkapnya <i class="fas fa-arrow-right"></i>
+          </a>
         </div>
       </div>
     </div>
-  </section>
+
+    <!-- AGENDA -->
+    <div class="info-wrapper">
+      <div class="info-header">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>AGENDA</h3>
+      </div>
+      <div class="info-box">
+        <div class="info-list">
+          @forelse($agenda ?? [] as $item)
+            <div class="info-item">
+              <span class="info-date">
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d-m-Y') }}
+              </span>
+              <span class="info-text info-trigger"
+                    data-title="{{ $item->judul }}"
+                    data-tanggal="{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}"
+                    data-body="{!! htmlspecialchars($item->isi) !!}">
+                <strong>{{ $item->judul }}</strong>
+              </span>
+            </div>
+          @empty
+            <div class="info-item text-muted">Belum ada agenda.</div>
+          @endforelse
+        </div>
+
+        <div class="info-footer mt-2" style="background-color:#DCDCDC; padding:10px; border-radius:5px; text-align:right;">
+          <a href="{{ route('agenda.index') }}" class="selengkapnya-link">
+            Selengkapnya <i class="fas fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- Modal Pengumuman dan Agenda -->
+<div id="infoModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h3 id="infoModalLabel"></h3>
+    <p id="infoModalTanggal" style="font-weight: bold; color: #666; margin-bottom: 15px;"></p>
+    <div id="infoModalGambar" class="mb-3 text-center"></div>
+    <div id="infoModalBody"></div>
+  </div>
+</div>
 
 
 <!-- Berita -->
-<section class="berita-terkini">
-  <h2 class="judul-berita" data-aos="fade-up">BERITA TERKINI</h2>
+<section class="berita-terkini" data-aos="fade-up" >
+  <h2 class="judul-berita">BERITA TERKINI</h2>
   <div class="slider-wrapper">
     <div class="slider-btn prev berita-prev">&#10094;</div>
     <div class="slider-btn next berita-next">&#10095;</div>
 
     <div class="swiper berita-swiper">
       <div class="swiper-wrapper">
-        @forelse ($berita as $index => $item)
-          <div class="swiper-slide" 
-               data-aos="fade-up" 
-               data-aos-delay="{{ 100 * ($index + 1) }}">
+        @php
+          // Filter berita yang dipublish dan batasi maksimal 7
+          $beritaPublished = $berita->filter(fn($b) => $b->is_published)->take(7);
+        @endphp
+
+        @forelse ($beritaPublished as $item)
+          <div class="swiper-slide">
             <div class="card-berita">
+              {{-- Thumbnail --}}
               @if($item->gambar)
-                <img src="{{ asset('storage/' . $item->gambar) }}" alt="Berita">
+                <img src="{{ asset('uploads/berita/' . $item->gambar) }}" alt="{{ $item->judul }}">
               @else
-                <img src="{{ asset('img/no-image.png') }}" alt="Berita">
+                <img src="{{ asset('img/no-image.png') }}" alt="{{ $item->judul }}">
               @endif
 
-              <p class="tanggal">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
+              {{-- Tanggal --}}
+              <p class="tanggal">
+                <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+              </p>
+
+              {{-- Judul --}}
               <h4>{{ $item->judul }}</h4>
+
+              {{-- Excerpt isi --}}
               <p class="excerpt">
                 {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
               </p>
-              <a href="{{ route('berita.show', $item->id) }}" class="btn-selengkapnya">Selengkapnya</a>
+
+              <!-- Tombol Selengkapnya -->
+              <a href="{{ route('berita.show', $item->id) }}" class="btn-selengkapnya">
+                Selengkapnya
+              </a>
             </div>
           </div>
         @empty
-          <div class="no-berita" data-aos="zoom-out-left">Belum ada berita.</div>
+          <div class="no-berita">Belum ada berita.</div>
         @endforelse
       </div>
+    </div>
+
+    <!-- Selengkapnya global -->
+    <div class="info-footer mt-2" style="padding:20px; text-align:right;">
+      <a href="{{ route('berita.index') }}" class="selengkapnya-link">
+        Selengkapnya <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
   </div>
 </section>
 
-
 <!-- Artikel -->
-<section class="artikel-terkini">
-  <h2 class="judul-artikel" data-aos="fade-up">ARTIKEL TERKINI</h2>
+<section class="artikel-terkini" data-aos="fade-up">
+  <h2 class="judul-artikel">ARTIKEL TERKINI</h2>
   <div class="slider-wrapper">
     <div class="slider-btn prev artikel-prev">&#10094;</div>
     <div class="slider-btn next artikel-next">&#10095;</div>
 
     <div class="swiper artikel-swiper">
       <div class="swiper-wrapper">
-        @forelse ($artikel as $index => $item)
-          <div class="swiper-slide" 
-               data-aos="fade-up" 
-               data-aos-delay="{{ 100 * ($index + 1) }}">
+        @php
+          // Filter artikel yang dipublish dan batasi maksimal 7
+          $artikelPublished = $artikel->filter(fn($a) => $a->is_published)->take(7);
+        @endphp
+
+        @forelse ($artikelPublished as $item)
+          <div class="swiper-slide">
             <div class="card-artikel">
               @if($item->gambar)
-                <img src="{{ asset('storage/' . $item->gambar) }}" alt="Artikel">
+                <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->judul }}">
               @else
-                <img src="{{ asset('img/no-image.png') }}" alt="Artikel">
+                <img src="{{ asset('img/no-image.png') }}" alt="{{ $item->judul }}">
               @endif
 
-              <p class="tanggal">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</p>
+              <p class="tanggal">
+                <i class="fa fa-calendar-alt me-1"></i>
+                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}
+              </p>
+
               <h4>{{ $item->judul }}</h4>
+
               <p class="excerpt">
                 {{ \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') }}
               </p>
-              <a href="{{ route('artikel.show', $item->id) }}" class="btn-selengkapnya">Selengkapnya</a>
+
+              <a href="{{ route('artikel.show', $item->id) }}" class="btn-selengkapnya">
+                Selengkapnya
+              </a>
             </div>
           </div>
         @empty
-          <div class="no-artikel" data-aos="zoom-out-left">Belum ada artikel.</div>
+          <div class="no-artikel">Belum ada artikel.</div>
         @endforelse
       </div>
+    </div>
+
+    <div class="info-footer mt-2" style="padding:20px; text-align:right;">
+      <a href="{{ route('artikel.index') }}" class="selengkapnya-link">
+        Selengkapnya <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
   </div>
 </section>
 
 
 <!-- Photo Activities Section -->
-<div id="galeri-data" data-galeri='@json($galeriJs)'></div>
+<div id="galeri-data" 
+     data-galeri='@json($galeriJs->where("is_published", true)->values())'></div>
+
 <div class="photo-section">
-    <!-- Judul muncul dulu -->
-    <h2 class="section-title"
-        data-aos="fade-up"
-        data-aos-offset="50" 
-        data-aos-delay="0"> 
-        FOTO KEGIATAN
-    </h2>
+  <h2 class="section-title">FOTO KEGIATAN</h2>
 
-    @if($galeri->count() > 0)
+  @php
+    $galeriPublished = $galeri->filter(fn($g) => $g->is_published);
+  @endphp
+
+  @if($galeriPublished->count() > 0)
     <div class="slider-wrapper">
-        <div class="slider-btn prev photo-prev">&#10094;</div>
-        <div class="slider-btn next photo-next">&#10095;</div>
+      <div class="slider-btn prev photo-prev">&#10094;</div>
+      <div class="slider-btn next photo-next">&#10095;</div>
 
-        <div class="photo-grid">
-            @foreach($galeri->take(4) as $index => $item)
-            <div class="photo-item photo{{ $index + 1 }}"
-                 data-aos="zoom-in-up"
-                 data-aos-offset="50"                    
-                 data-aos-delay="{{ 20 * $index }}">     
-                <img src="{{ asset('uploads/'.$item->foto) }}" alt="{{ $item->judul }}">
-                <div class="photo-overlay">
-                    <div class="photo-title">{{ $item->judul }}</div>
-                    <div class="photo-date">{{ \Carbon\Carbon::parse($item->tanggal)->format('Y-m-d') }}</div>
-                </div>
+      <div class="photo-grid">
+        @foreach($galeriPublished->take(4) as $index => $item)
+          <div class="photo-item photo">
+            <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->judul }}">
+            <div class="photo-overlay">
+              <div class="photo-title">{{ $item->judul }}</div>
+              <div class="photo-date">
+                {{ $item->tanggal
+                    ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y')
+                    : ($item->created_at
+                        ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i')
+                        : '-') }}
+              </div>
             </div>
-            @endforeach
-        </div>
+          </div>
+        @endforeach
+      </div>
     </div>
 
-    <div class="galeri-footer">
-    <div class="slide-indicators">
-        <!-- indikator titik -->
+    <div class="slide-indicators"></div>
+    <div class="foto-footer mt-2" style="padding:5px 0; text-align:right;">
+      <a href="{{ route('galeri.index') }}" class="selengkapnya-link">
+        Selengkapnya <i class="fas fa-arrow-right"></i>
+      </a>
     </div>
-    <div class="selengkapnya-wrapper">
-        <a href="{{ route('galeri.index') }}" class="selengkapnya-link">
-            Selengkapnya <i class="fas fa-arrow-right"></i>
-        </a>
-    </div>
-</div>
 
-    @else
+  @else
     <div class="text-center py-5">
-        <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
+      <p class="text-muted">Belum ada foto kegiatan yang tersedia.</p>
     </div>
-    @endif
-    
-
+  @endif
 </div>
+
 <!-- Modal Popup -->
 <div id="photoModal" class="photo-modal">
   <div class="modal-content">
@@ -382,7 +503,7 @@
 
 <!-- Video Section -->
 <div class="video-section">
-    <!-- Judul muncul dulu -->
+    <!-- Judul Section -->
     <h2 class="section-title"
         data-aos="fade-up"
         data-aos-offset="50"
@@ -420,7 +541,7 @@
 
         <!-- Video Sidebar -->
         <div class="video-sidebar" data-aos="fade-up-left" data-aos-delay="20" data-aos-offset="50">
-            @foreach($videos->skip(1) as $video)
+            @foreach($videos->skip(1)->take(5) as $video) <!-- batasi 5 video -->
                 @php $id = getYoutubeId($video->link_youtube); @endphp
                 @if($id)
                     <div class="video-item" data-video="https://www.youtube.com/embed/{{ $id }}">
@@ -434,12 +555,14 @@
             @endforeach
         </div>
     </div>
+
     <div class="info-footer mt-2" style="padding:20px; text-align:right;">
         <a href="{{ route('video.index') }}" class="selengkapnya-link">
             Selengkapnya <i class="fas fa-arrow-right"></i>
         </a>
     </div>
 </div>
+
 
 
 
@@ -514,7 +637,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Initialize all components
     initScrollAnimations();
-    initPopup();
     initScrollToTop();
     initHeroSlider();
     initModals();
@@ -532,13 +654,10 @@ function initScrollAnimations() {
 
     function checkScroll() {
         const triggerBottom = window.innerHeight * 0.9;
-
         elements.forEach((el, index) => {
             const rect = el.getBoundingClientRect();
             if (rect.top < triggerBottom) {
-                setTimeout(() => {
-                    el.classList.add("show");
-                }, index * 150);
+                setTimeout(() => el.classList.add("show"), index * 150);
             }
         });
     }
@@ -548,304 +667,174 @@ function initScrollAnimations() {
 }
 
 // =========================
-// POPUP SECTION
-// =========================
-function initPopup() {
-    const popup = document.getElementById('infoModal');
-    const closeBtn = document.querySelector('.popup-close');
-
-    if (popup && closeBtn) {
-        // Show popup on load
-        popup.style.display = 'flex';
-
-        // Close button handler
-        closeBtn.addEventListener('click', function() {
-            popup.style.display = 'none';
-        });
-
-        // Click outside to close
-        popup.addEventListener('click', function(e) {
-            if (e.target === popup) {
-                popup.style.display = 'none';
-            }
-        });
-    }
-}
-
-// =========================
 // SCROLL TO TOP BUTTON
 // =========================
 function initScrollToTop() {
     const scrollBtn = document.getElementById('scrollToTopBtn');
+    if (!scrollBtn) return;
 
-    if (scrollBtn) {
-        // Show/hide button based on scroll position
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                scrollBtn.style.display = 'flex';
-            } else {
-                scrollBtn.style.display = 'none';
-            }
-        });
+    window.addEventListener('scroll', () => {
+        scrollBtn.style.display = (window.scrollY > 300) ? 'flex' : 'none';
+    });
 
-        // Scroll to top on click
-        scrollBtn.addEventListener('click', () => {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        });
-    }
+    scrollBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
 }
 
 // =========================
-// HERO IMAGE SLIDER 
+// HERO IMAGE SLIDER
 // =========================
 function initHeroSlider() {
     const heroDataEl = document.getElementById('hero-data');
-    if (!heroDataEl) return;
-
-    const heroImages = JSON.parse(heroDataEl.dataset.images);
     const imgEl = document.getElementById('hero-image');
-    const fallbackEl = document.querySelector('.hero-fallback');
+    if (!heroDataEl || !imgEl) return;
 
-    if (!heroImages || heroImages.length < 2) {
-        if (fallbackEl) fallbackEl.style.display = 'none';
+    let heroImages = [];
+    try {
+        heroImages = JSON.parse(heroDataEl.dataset.images);
+    } catch(e) {
+        console.error('JSON parse error for hero images:', e);
         return;
     }
+    if (!heroImages.length) return;
 
-    let heroIdx = 1;
-    let failedImages = new Set(); 
-    const HERO_INTERVAL_MS = 6000;
-    let heroInterval;
-    let isSliding = false; 
+    let idx = 0;
+    imgEl.src = heroImages[0];
+    imgEl.style.opacity = 1;
 
-    function showNextHero() {
-        if (isSliding) return; 
-        
-        if (failedImages.size >= heroImages.length) {
-            console.warn('All hero images failed to load, showing fallback');
-            imgEl.style.display = 'none';
-            if (fallbackEl) fallbackEl.style.display = 'block';
-            if (heroInterval) clearInterval(heroInterval);
-            return;
-        }
-
-        isSliding = true;
-        let attempts = 0;
-        const maxAttempts = heroImages.length;
-
-        function tryNextImage() {
-            if (attempts >= maxAttempts) {
-                console.warn('Exceeded max attempts, stopping slider');
-                isSliding = false;
-                return;
-            }
-
-            const nextIdx = heroIdx % heroImages.length;
-            const imageUrl = heroImages[nextIdx];
-            
-            if (failedImages.has(imageUrl)) {
-                heroIdx++;
-                attempts++;
-                tryNextImage();
-                return;
-            }
-
-            const probe = new Image();
-
-            probe.onload = function() {
-                imgEl.style.opacity = 0;
-                setTimeout(() => {
-                    imgEl.src = imageUrl;
-                    imgEl.style.opacity = 1;
-                    if (fallbackEl) fallbackEl.style.display = 'none';
-                    heroIdx++;
-                    isSliding = false;
-                }, 500);
-            };
-
-            probe.onerror = function() {
-                console.warn('Hero image failed to load:', imageUrl);
-                failedImages.add(imageUrl);
-                heroIdx++;
-                attempts++;
-              
-                setTimeout(tryNextImage, 100);
-            };
-
-            probe.src = imageUrl;
-        }
-
-        tryNextImage();
-    }
-
-    heroInterval = setInterval(showNextHero, HERO_INTERVAL_MS);
+    setInterval(() => {
+        idx = (idx + 1) % heroImages.length;
+        imgEl.style.opacity = 0;
+        setTimeout(() => {
+            imgEl.src = heroImages[idx];
+            imgEl.onload = () => imgEl.style.opacity = 1;
+        }, 500);
+    }, 5000);
 }
 
 // =========================
-// MODAL FUNCTIONS (PENGUMUMAN & AGENDA)
+// MODAL FUNCTIONS (MAKLUMAT, PENGUMUMAN & AGENDA)
 // =========================
 function initModals() {
-    window.showModal = function(judul, isi) {
-        const modal = document.getElementById('infoModal');
-        const modalLabel = document.getElementById('infoModalLabel');
-        const modalBody = document.getElementById('infoModalBody');
+    // ---------- Modal Maklumat ----------
+    const maklumat = document.getElementById('maklumatModal');
+    if (maklumat) {
+        const closeBtn = maklumat.querySelector('.popup-close');
+        maklumat.style.display = 'flex';
+        closeBtn?.addEventListener('click', () => maklumat.style.display = 'none');
+        maklumat.addEventListener('click', e => {
+            if (e.target === maklumat) maklumat.style.display = 'none';
+        });
 
-        if (modalLabel && modalBody) {
-            modalLabel.innerText = judul;
-            modalBody.innerHTML = isi.replace(/\n/g, '<br>');
-            
-            modal.style.display = 'block';
-            modal.classList.add('show');
-            document.body.style.overflow = 'hidden'; 
+        // Slider Maklumat
+        const slider = document.getElementById('customSlider');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const indicators = document.querySelectorAll('.indicator');
+        const slides = document.querySelectorAll('.slider-item');
+
+        let currentSlide = 0;
+        let isAnimating = false;
+
+        function updateSlider() {
+            if (!slider || isAnimating) return;
+            isAnimating = true;
+            const translateValue = -(currentSlide * 100);
+            slider.style.transform = `translateX(${translateValue}%)`;
+            indicators.forEach((ind, i) => ind.classList.toggle('active', i === currentSlide));
+            setTimeout(() => isAnimating = false, 600);
         }
-    };
 
-    const modal = document.getElementById('infoModal');
-    const closeButtons = document.querySelectorAll('[data-bs-dismiss="modal"], .close');
-    
-    closeButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            modal.style.display = 'none';
-            modal.classList.remove('show');
-            document.body.style.overflow = ''; 
+        function goToSlide(idx) { if (idx >= 0 && idx < slides.length && idx !== currentSlide) { currentSlide = idx; updateSlider(); } }
+        function nextSlide() { if (!isAnimating) { currentSlide = (currentSlide + 1) % slides.length; updateSlider(); } }
+        function prevSlide() { if (!isAnimating) { currentSlide = (currentSlide - 1 + slides.length) % slides.length; updateSlider(); } }
+
+        prevBtn?.addEventListener('click', e => { e.preventDefault(); prevSlide(); });
+        nextBtn?.addEventListener('click', e => { e.preventDefault(); nextSlide(); });
+        indicators.forEach((ind, i) => ind.addEventListener('click', e => { e.preventDefault(); goToSlide(i); }));
+        document.addEventListener('keydown', e => {
+            if (maklumat.style.display === 'block') {
+                if (e.key === 'ArrowLeft') prevSlide();
+                if (e.key === 'ArrowRight') nextSlide();
+            }
+        });
+
+        document.querySelectorAll('.maklumat-trigger').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                maklumat.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                setTimeout(updateSlider, 100);
+            });
+        });
+
+        function closeMaklumatModal() {
+            maklumat.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            currentSlide = 0; isAnimating = false;
+            setTimeout(updateSlider, 100);
+        }
+
+        closeBtn?.addEventListener('click', closeMaklumatModal);
+        window.addEventListener('click', e => { if (e.target === maklumat) closeMaklumatModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && maklumat.style.display === 'block') closeMaklumatModal(); });
+
+        updateSlider();
+    }
+
+    // ---------- Modal Pengumuman & Agenda ----------
+    const infoModal = document.getElementById('infoModal');
+    const infoCloseBtn = infoModal?.querySelector('.close');
+    const imageContainer = document.getElementById('infoModalGambar');
+
+    document.querySelectorAll('.info-trigger').forEach(el => {
+        el.addEventListener('click', e => {
+            e.preventDefault();
+            const title = el.dataset.title || 'Judul tidak tersedia';
+            const tanggal = el.dataset.tanggal || 'Tanggal tidak tersedia';
+            const body = el.dataset.body || 'Deskripsi tidak tersedia';
+            const gambar = el.dataset.gambar || '';
+
+            document.getElementById('infoModalLabel').textContent = title;
+            document.getElementById('infoModalTanggal').textContent = tanggal;
+            document.getElementById('infoModalBody').innerHTML = body;
+
+            if (gambar.trim() !== '') {
+                imageContainer.innerHTML = `<img src="${gambar}" alt="${title}" style="max-width:100%; height:auto; border-radius:10px;">`;
+                imageContainer.style.display = 'block';
+            } else {
+                imageContainer.innerHTML = '';
+                imageContainer.style.display = 'none';
+            }
+
+            infoModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
         });
     });
 
-    window.addEventListener('click', function(e) {
-        if (e.target === modal) {
-            modal.style.display = 'none';
-            modal.classList.remove('show');
-            document.body.style.overflow = '';
-        }
-    });
-
-    
-}
-
-function createModal(modalId, title) {
-    if (document.getElementById(modalId)) return;
-
-    const modalHTML = `
-        <div id="${modalId}" class="modal" style="display: none;">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">${title}</h5>
-                        <span class="close">&times;</span>
-                    </div>
-                    <div class="modal-body">
-                        <img id="modalGambar" src="" alt="" style="width: 100%; margin-bottom: 15px;">
-                        <h6 id="modalJudul"></h6>
-                        <div id="modalIsi"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-
-    // Add close handler
-    const modal = document.getElementById(modalId);
-    const closeBtn = modal.querySelector('.close');
-    
-    closeBtn.addEventListener('click', function() {
-        modal.style.display = 'none';
-        document.body.style.overflow = '';
-    });
-}
-
-function showContentModal(modalId, judul, isi, gambar) {
-    const modal = document.getElementById(modalId);
-    const modalJudul = modal.querySelector('#modalJudul');
-    const modalIsi = modal.querySelector('#modalIsi');
-    const modalGambar = modal.querySelector('#modalGambar');
-
-    modalJudul.textContent = judul;
-    modalIsi.innerHTML = isi;
-    modalGambar.src = gambar;
-
-    modal.style.display = 'block';
-    document.body.style.overflow = 'hidden';
+    infoCloseBtn?.addEventListener('click', () => { infoModal.style.display = 'none'; document.body.style.overflow = ''; });
+    window.addEventListener('click', e => { if (e.target === infoModal) { infoModal.style.display = 'none'; document.body.style.overflow = ''; } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && infoModal.style.display === 'flex') { infoModal.style.display = 'none'; document.body.style.overflow = ''; } });
 }
 
 // =========================
-// SWIPER INITIALIZATION (BERITA & ARTIKEL)
+// SWIPER INITIALIZATION
 // =========================
 function initSwipers() {
-    // Initialize Berita Swiper
     const beritaSwiper = new Swiper(".berita-swiper", {
         slidesPerView: 4,
         spaceBetween: 20,
-        loop: false,
-        navigation: {
-            nextEl: ".berita-next",
-            prevEl: ".berita-prev",
-        },
-        preventClicks: false,              // 🔥 tambahin
-        preventClicksPropagation: false,   // 🔥 tambahin
-        breakpoints: {
-            320: {
-                slidesPerView: 1,
-                spaceBetween: 10
-            },
-            480: {
-                slidesPerView: 1,
-                spaceBetween: 15
-            },
-            768: {
-                slidesPerView: 2,
-                spaceBetween: 20
-            },
-            1024: {
-                slidesPerView: 3,
-                spaceBetween: 20
-            },
-            1200: {
-                slidesPerView: 4,
-                spaceBetween: 20
-            }
-        }
+        navigation: { nextEl: ".berita-next", prevEl: ".berita-prev" },
+        breakpoints: { 320:{slidesPerView:1},480:{slidesPerView:1},768:{slidesPerView:2},1024:{slidesPerView:3},1200:{slidesPerView:4} }
     });
 
-    // Initialize Artikel Swiper
     const artikelSwiper = new Swiper(".artikel-swiper", {
         slidesPerView: 4,
         spaceBetween: 20,
-        loop: false,
-        navigation: {
-            nextEl: ".artikel-next",
-            prevEl: ".artikel-prev",
-        },
-        preventClicks: false,              // 🔥 tambahin
-        preventClicksPropagation: false,   // 🔥 tambahin
-        breakpoints: {
-            320: {
-                slidesPerView: 1,
-                spaceBetween: 10
-            },
-            480: {
-                slidesPerView: 1,
-                spaceBetween: 15
-            },
-            768: {
-                slidesPerView: 2,
-                spaceBetween: 20
-            },
-            1024: {
-                slidesPerView: 3,
-                spaceBetween: 20
-            },
-            1200: {
-                slidesPerView: 4,
-                spaceBetween: 20
-            }
-        }
+        navigation: { nextEl: ".artikel-next", prevEl: ".artikel-prev" },
+        breakpoints: { 320:{slidesPerView:1},480:{slidesPerView:1},768:{slidesPerView:2},1024:{slidesPerView:3},1200:{slidesPerView:4} }
     });
-
-    console.log('Swipers initialized:', { beritaSwiper, artikelSwiper });
 }
 
 // =========================
@@ -853,348 +842,179 @@ function initSwipers() {
 // =========================
 function initVideoSection() {
     const mainVideo = document.getElementById('main-video');
-    const videoItems = document.querySelectorAll('.video-item');
+    const mainOverlay = document.querySelector('.video-main .video-overlay');
+    const videoItems = Array.from(document.querySelectorAll('.video-item'));
 
     videoItems.forEach(item => {
         item.addEventListener('click', () => {
-            const url = item.getAttribute('data-video');
-            if (url && mainVideo) {
-                mainVideo.src = url;
+            const clickedUrl = item.dataset.video;
+            const clickedTitle = item.querySelector('.video-title').innerText;
+            const clickedDate = item.querySelector('.video-date').innerText;
+            const clickedImgSrc = item.querySelector('img').src;
+            if (!clickedUrl || !mainVideo) return;
 
-                // Remove previous active states
-                document.querySelectorAll('.video-item.active')
-                    .forEach(activeItem => activeItem.classList.remove('active'));
-                
-                // Add active state to clicked item
-                item.classList.add('active');
-            }
+            const currentMainUrl = mainVideo.src;
+            const currentMainTitle = mainOverlay.querySelector('.video-title').innerText;
+            const currentMainDate = mainOverlay.querySelector('.video-date').innerText;
+            const currentMainImgSrc = 'https://img.youtube.com/vi/' + currentMainUrl.split('/embed/')[1].split('?')[0] + '/hqdefault.jpg';
+
+            mainVideo.src = clickedUrl + '?autoplay=1';
+            mainOverlay.querySelector('.video-title').innerText = clickedTitle;
+            mainOverlay.querySelector('.video-date').innerText = clickedDate;
+
+            item.dataset.video = currentMainUrl.replace('?autoplay=1','');
+            item.querySelector('.video-title').innerText = currentMainTitle;
+            item.querySelector('.video-date').innerText = currentMainDate;
+            item.querySelector('img').src = currentMainImgSrc;
+
+            document.querySelectorAll('.video-item.active').forEach(a => a.classList.remove('active'));
+            item.classList.add('active');
         });
     });
 }
 
 // =========================
-// PHOTO GALLERY SECTION 
+// PHOTO SECTION
 // =========================
 function initPhotoSection() {
-    const galeriDataEl = document.getElementById('galeri-data');
-    if (!galeriDataEl) return;
+    const photoGrid = document.querySelector('.photo-grid');
+    if (!photoGrid) return;
 
-    try {
-        const galeriData = JSON.parse(galeriDataEl.dataset.galeri);
+    const items = Array.from(photoGrid.children);
+    let currentIndex = 0;
+    const itemsPerPage = 4;
+    const totalPages = Math.ceil(items.length / itemsPerPage);
 
-        if (!galeriData || galeriData.length === 0) return;
-
-        // Convert gallery data to sets of 4
-        const photoSets = [];
-        const itemsPerSet = 4;
-
-        for (let i = 0; i < galeriData.length; i += itemsPerSet) {
-            const set = {};
-            const chunk = galeriData.slice(i, i + itemsPerSet);
-
-            chunk.forEach((item, index) => {
-                set[`photo${index + 1}`] = {
-                    img: item.foto,
-                    title: item.judul,
-                    date: item.tanggal
-                };
-            });
-
-            photoSets.push(set);
-        }
-
-        let currentIndex = 0;
-        const photoGrid = document.querySelector('.photo-grid');
-        const indicators = document.querySelector('.slide-indicators');
-        const prevBtn = document.querySelector('.photo-prev');
-        const nextBtn = document.querySelector('.photo-next');
-
-        if (!photoGrid) return;
-
-        function updatePhotoGrid() {
-            if (photoSets.length === 0) return;
-
-            const currentSet = photoSets[currentIndex];
-            const items = photoGrid.querySelectorAll('.photo-item');
-
-            // Hide all items first
-            items.forEach(item => item.style.display = 'none');
-
-            // Show and update items in current set
-            Object.keys(currentSet).forEach((photoKey, index) => {
-                if (items[index]) {
-                    const photoData = currentSet[photoKey];
-                    const item = items[index];
-
-                    item.style.display = 'block';
-                    const img = item.querySelector('img');
-                    const title = item.querySelector('.photo-title');
-                    const date = item.querySelector('.photo-date');
-
-                    if (img && photoData) {
-                        const imagePaths = [
-                            `/storage/uploads/${photoData.img}`,
-                            `/uploads/${photoData.img}`,
-                            `/storage/${photoData.img}`,
-                            `/img/no-image.png`
-                        ];
-                        
-                        let pathIndex = 0;
-                        function tryNextPath() {
-                            if (pathIndex >= imagePaths.length) return;
-                            const testImg = new Image();
-                            testImg.onload = function() {
-                                img.src = this.src;
-                                img.alt = photoData.title;
-                            };
-                            testImg.onerror = function() {
-                                pathIndex++;
-                                tryNextPath();
-                            };
-                            testImg.src = imagePaths[pathIndex];
-                        }
-                        tryNextPath();
-                    }
-                    
-                    if (title && photoData) title.textContent = photoData.title;
-                    if (date && photoData) {
-                        const formattedDate = new Date(photoData.date).toLocaleDateString('id-ID');
-                        date.textContent = formattedDate;
-                    }
-                }
-            });
-
-            // Update indicators
-            if (indicators) {
-                indicators.querySelectorAll('.indicator').forEach((dot, i) => {
-                    dot.classList.toggle('active', i === currentIndex);
-                });
-            }
-        }
-
-        // Create indicators
-        if (photoSets.length > 1 && indicators) {
-            photoSets.forEach((_, i) => {
-                const dot = document.createElement('div');
-                dot.classList.add('indicator');
-                if (i === 0) dot.classList.add('active');
-                dot.addEventListener('click', () => {
-                    currentIndex = i;
-                    updatePhotoGrid();
-                });
-                indicators.appendChild(dot);
-            });
-        }
-
-        // Navigation buttons
-        if (prevBtn && nextBtn && photoSets.length > 1) {
-            prevBtn.style.display = 'block';
-            nextBtn.style.display = 'block';
-
-            prevBtn.addEventListener('click', () => {
-                currentIndex = (currentIndex - 1 + photoSets.length) % photoSets.length;
-                updatePhotoGrid();
-            });
-
-            nextBtn.addEventListener('click', () => {
-                currentIndex = (currentIndex + 1) % photoSets.length;
-                updatePhotoGrid();
-            });
-        } else {
-            if (prevBtn) prevBtn.style.display = 'none';
-            if (nextBtn) nextBtn.style.display = 'none';
-        }
-
-        // Initialize first set
-        updatePhotoGrid();
-
-        // Swipe support
-        initPhotoSwipeSupport(photoGrid, photoSets, () => currentIndex, (newIndex) => {
-            currentIndex = newIndex;
-            updatePhotoGrid();
+    function updatePhotoGrid() {
+        items.forEach((item, idx) => {
+            const page = Math.floor(idx / itemsPerPage);
+            item.style.display = (page === currentIndex) ? 'block' : 'none';
         });
-
-        // Init modal (👉 panggil di sini supaya aktif)
-        initPhotoModal();
-
-    } catch (error) {
-        console.error('Error initializing photo section:', error);
     }
-}
 
-function initPhotoSwipeSupport(photoGrid, photoSets, getCurrentIndex, setCurrentIndex) {
-    if (!photoGrid || photoSets.length <= 1) return;
+    const prevBtn = document.querySelector('.photo-prev');
+    const nextBtn = document.querySelector('.photo-next');
 
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let isSwiping = false;
+    if (prevBtn && nextBtn && totalPages > 1) {
+        prevBtn.style.display = 'block'; 
+        nextBtn.style.display = 'block';
+        prevBtn.addEventListener('click', () => { 
+            currentIndex = (currentIndex - 1 + totalPages) % totalPages; 
+            updatePhotoGrid(); 
+        });
+        nextBtn.addEventListener('click', () => { 
+            currentIndex = (currentIndex + 1) % totalPages; 
+            updatePhotoGrid(); 
+        });
+    } else {
+        prevBtn?.style.setProperty('display','none'); 
+        nextBtn?.style.setProperty('display','none');
+    }
 
-    photoGrid.addEventListener('touchstart', (e) => {
-        if (window.innerWidth > 768) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        isSwiping = false;
-    }, { passive: true });
+    updatePhotoGrid();
 
-    photoGrid.addEventListener('touchmove', (e) => {
-        if (window.innerWidth > 768) return;
-        const touchX = e.touches[0].clientX;
-        const touchY = e.touches[0].clientY;
-        const deltaX = touchX - touchStartX;
-        const deltaY = touchY - touchStartY;
-
-        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
-            isSwiping = true;
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    photoGrid.addEventListener('touchend', (e) => {
-        if (window.innerWidth > 768 || !isSwiping) return;
-        const touchEndX = e.changedTouches[0].clientX;
-        const deltaX = touchEndX - touchStartX;
-
-        if (Math.abs(deltaX) > 50) {
-            const currentIndex = getCurrentIndex();
-            if (deltaX > 0) {
-                setCurrentIndex((currentIndex - 1 + photoSets.length) % photoSets.length);
-            } else {
-                setCurrentIndex((currentIndex + 1) % photoSets.length);
-            }
-        }
-
-        isSwiping = false;
-    }, { passive: true });
-}
-
-// === Modal Logic (FUNGSI TERPISAH) ===
-function initPhotoModal() {
+    // =========================
+    // MODAL POPUP
+    // =========================
     const modal = document.getElementById('photoModal');
     const modalImg = document.getElementById('modalImage');
     const modalTitle = document.getElementById('modalTitle');
     const modalDate = document.getElementById('modalDate');
     const closeBtn = modal.querySelector('.close-btn');
 
-    document.querySelectorAll('.photo-item').forEach(item => {
+    items.forEach(item => {
         item.addEventListener('click', () => {
             const img = item.querySelector('img');
             const title = item.querySelector('.photo-title').textContent;
             const date = item.querySelector('.photo-date').textContent;
 
-            modal.style.display = "block";
             modalImg.src = img.src;
             modalTitle.textContent = title;
             modalDate.textContent = date;
+
+            modal.style.display = 'flex';
         });
     });
 
-    closeBtn.onclick = () => modal.style.display = "none";
-    window.onclick = (e) => {
-        if (e.target === modal) modal.style.display = "none";
-    };
+    closeBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+
+    // Tutup modal kalau klik di luar gambar
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    });
 }
 
-
 // =========================
-// VISITOR STATISTICS 
+// VISITOR STATISTICS
 // =========================
 class VisitorStats {
-    constructor() {
-        this.isAnimating = {};
-    }
+    constructor() { this.isAnimating = {}; }
 
     animateNumber(elementId, targetNumber) {
         const element = document.getElementById(elementId);
         if (!element || this.isAnimating[elementId]) return;
 
         this.isAnimating[elementId] = true;
-        const startNumber = 0;
-        const duration = 1500;
+        const startNumber = 0, duration = 1500;
         const startTime = performance.now();
 
         const animate = (time) => {
-            const elapsed = time - startTime;
-            const progress = Math.min(elapsed / duration, 1);
+            const progress = Math.min((time - startTime) / duration, 1);
             const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-            const current = Math.round(startNumber + (targetNumber - startNumber) * easeOutQuart);
-            element.textContent = current.toLocaleString('id-ID');
-
-            if (progress < 1) {
-                requestAnimationFrame(animate);
-            } else {
-                this.isAnimating[elementId] = false;
-            }
+            element.textContent = Math.round(startNumber + (targetNumber - startNumber) * easeOutQuart).toLocaleString('id-ID');
+            if (progress < 1) requestAnimationFrame(animate);
+            else this.isAnimating[elementId] = false;
         };
-
         requestAnimationFrame(animate);
     }
 
     async recordVisitor() {
-        try {
-            // hanya kirim sekali per sesi browser
-            if (!sessionStorage.getItem('visitor_recorded')) {
+        if (!sessionStorage.getItem('visitor_recorded')) {
+            try {
                 const response = await fetch('/visitor/record', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || ''
-                    },
+                    method:'POST',
+                    headers: { 'Content-Type':'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '' },
                     body: JSON.stringify({ page: window.location.pathname })
                 });
-
                 const result = await response.json();
-                if (result.success) {
-                    sessionStorage.setItem('visitor_recorded', 'true');
-                }
-            }
-        } catch (error) {
-            console.error('Visitor recording error:', error.message);
+                if (result.success) sessionStorage.setItem('visitor_recorded','true');
+            } catch(e) { console.error('Visitor recording error:', e); }
         }
     }
 
     async fetchStats() {
         try {
             const response = await fetch('/visitor/stats');
-            if (response.ok) {
-                return await response.json();
-            }
-        } catch (error) {
-            console.error('Stats fetch error:', error.message);
-        }
-        return { today: 0, month: 0, year: 0 };
-    }
-
-    update(stats) {
-        this.animateNumber('today-count', stats.today || 0);
-        setTimeout(() => this.animateNumber('month-count', stats.month || 0), 300);
-        setTimeout(() => this.animateNumber('year-count', stats.year || 0), 600);
+            if (response.ok) return await response.json();
+        } catch(e) { console.error('Stats fetch error:', e); }
+        return { today:0, month:0, year:0 };
     }
 
     async initialize() {
         await this.recordVisitor();
         const stats = await this.fetchStats();
-        this.update(stats);
+        this.animateNumber('today-count', stats.today || 0);
+        setTimeout(() => this.animateNumber('month-count', stats.month || 0), 300);
+        setTimeout(() => this.animateNumber('year-count', stats.year || 0), 600);
     }
 }
 
-// Jalankan saat halaman siap
-document.addEventListener("DOMContentLoaded", () => {
-    const stats = new VisitorStats();
-    stats.initialize();
-});
+document.addEventListener("DOMContentLoaded", () => new VisitorStats().initialize());
 
 // =========================
 // LIVECHAT WIDGET
 // =========================
 (function() {
-    let s1 = document.createElement('script'),
-        s0 = document.getElementsByTagName('script')[0];
+    const s1 = document.createElement('script');
     s1.async = true;
     s1.src = 'https://livechat.ocaindonesia.co.id/widget-min.js';
-    s1.setAttribute('license', '67625b51abfc560021e956e1');
-    s0.parentNode.insertBefore(s1, s0);
+    s1.setAttribute('license','67625b51abfc560021e956e1');
+    document.getElementsByTagName('script')[0].parentNode.insertBefore(s1, document.getElementsByTagName('script')[0]);
 })();
 </script>
+
 
 </body> 
 </html>

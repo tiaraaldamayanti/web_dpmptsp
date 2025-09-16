@@ -6,6 +6,7 @@
 <h3 class="section-title mb-3">Daftar Galeri</h3>
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
     <!-- Left: Data per page -->
     <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
         <label for="perPage" class="mb-0">Tampilkan:</label>
@@ -70,12 +71,14 @@
                         </td>
                         <td>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                
                                 <!-- Tombol lihat modal -->
                                 <button type="button" class="btn btn-primary btn-sm" 
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalGaleri{{ $item->id }}">
                                     <i class="fas fa-eye"></i>
                                 </button>
+
                                 <a href="{{ route('admin.galeri.edit', $item->id) }}" class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
                                 </a>
@@ -87,6 +90,17 @@
                                     </button>
                                 </form>
                                 @include('layouts.konfirmasi.hapus')
+
+                                <form action="{{ route('admin.galeri.publish', $item->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            class="btn btn-sm {{ $item->is_published ? 'btn-success' : 'btn-secondary' }}"
+                                            title="{{ $item->is_published ? 'Unpublish' : 'Publish' }}">
+                                        <i class="fas {{ $item->is_published ? 'fa-check' : 'fa-upload' }}"></i>
+                                    </button>
+                                </form>
+
                             </div>
                         </td>
                     </tr>

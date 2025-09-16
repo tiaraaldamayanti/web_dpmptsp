@@ -6,9 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Galeri extends Model
 {
-    protected $table = 'galeri'; // pastikan sesuai nama tabel
+    protected $table = 'galeri'; 
     protected $fillable = [
-        'judul', 'deskripsi', 'foto', 'tanggal',
+        'judul', 'deskripsi', 'foto', 'tanggal', 'is_published',
         'created_by', 'updated_by', 'deleted_by'
     ];
 
@@ -27,8 +27,5 @@ class Galeri extends Model
         return $this->belongsTo(\App\Models\Admin::class, 'deleted_by');
     }
 
-    public function resolveRouteBinding($value, $field = null)
-    {
-        return $this->where($field ?? $this->getRouteKeyName(), $value)->first();
-    }
+
 }

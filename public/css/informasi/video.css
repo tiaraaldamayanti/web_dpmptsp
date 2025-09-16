@@ -1,0 +1,138 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f9f9f9;
+}
+
+/* Judul */
+.judul-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 180px;
+    margin-bottom: 25px;
+    gap: 12px;
+}
+.judul {
+    font-size: 22px;
+    font-weight: bold;
+    max-width: 550px;
+    line-height: 1.4;
+    margin: 0;
+    color: #333;
+}
+
+.garis {
+    height: 2px;
+    background-color: gold;
+    min-width: 60px;
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto 40px;
+    padding: 40px 102px;
+}
+
+#galleries {
+    min-height: 300px; /* bisa disesuaikan */
+}
+
+/* Custom styling untuk Unite Gallery */
+#galleries .ug-tile {
+    border-radius: 15px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    margin: 10px !important;
+}
+#galleries .ug-tile:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+}
+#galleries .ug-tile img {
+    border-radius: 15px !important;
+    transition: transform 0.3s ease !important;
+}
+#galleries .ug-tile:hover img {
+    transform: scale(1.05) !important;
+}
+#galleries .ug-tile .ug-tile-textpanel {
+    background: linear-gradient(to top, rgba(0,0,0,0.8), rgba(0,0,0,0.4), transparent) !important;
+    border-radius: 0 0 15px 15px !important;
+    padding: 15px !important;
+}
+#galleries .ug-tile .ug-tile-title {
+    color: #ffffff !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    margin-bottom: 5px !important;
+}
+#galleries .ug-tile .ug-tile-description {
+    color: #e0e0e0 !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .judul-wrapper { margin-top: 120px; }
+    .judul-wrapper .judul { font-size: 26px; }
+    .container { padding: 0 15px; }
+}
+@media (max-width: 480px) {
+    .judul-wrapper { margin-top: 100px; }
+    .judul-wrapper .judul { font-size: 22px; }
+}
+
+/* Pagination */
+.pagination-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: nowrap;
+    list-style: none;
+    padding: 0;
+    gap: 6px;
+}
+
+.pagination .page-item {
+    display: inline-block;
+}
+
+.pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 8px;
+    background: #f0f0f0;
+    color: #333;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.pagination .page-link:hover {
+    background: #007bff;
+    color: #fff;
+}
+
+.pagination .active .page-link {
+    background: #007bff;
+    color: #fff;
+    font-weight: bold;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.pagination .disabled .page-link {
+    background: #e0e0e0;
+    color: #aaa;
+    pointer-events: none;
+}

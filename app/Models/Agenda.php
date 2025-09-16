@@ -8,9 +8,8 @@ use App\Models\User;
 class Agenda extends Model
 {
     protected $table = 'agenda';
-    protected $fillable = ['judul', 'isi', 'tanggal', 'created_by', 'updated_by', 'deleted_by'];
+    protected $fillable = ['judul', 'isi', 'tanggal', 'created_by', 'updated_by', 'deleted_by', 'is_published'];
     
-   // Relasi ke Admin
     public function creator()
     {
         return $this->belongsTo(Admin::class, 'created_by');

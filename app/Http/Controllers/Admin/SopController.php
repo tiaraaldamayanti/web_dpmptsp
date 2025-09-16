@@ -16,10 +16,10 @@ class SopController extends Controller
         return view('admin.sop.index', compact('sop'));
     }
 
-    public function userIndex()
+    public function userIndex(Request $request)
     {
-        $sop = Sop::latest()->get(); // ambil semua SOP
-        return view('user.sop', compact('sop'));
+        $sop = Sop::latest()->paginate(8);
+        return view('user.perizinan.sop', compact('sop'));
     }
 
     public function store(Request $request)

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Artikel;
+use App\Models\ActivityLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -18,6 +19,41 @@ class ArtikelController extends Controller
                           ->paginate($perPage);
 
         return view('admin.artikel.index', compact('artikel'));
+    }
+
+    public function userIndex(Request $request)
+    {
+        // Query dasar artikel yang dipublish
+        $query = Artikel::where('is_published', true);
+
+        // Filter bulan
+        if ($request->filled('month')) {
+            [$year, $month] = explode('-', $request->month);
+            $query->whereYear('tanggal', $year)
+                  ->whereMonth('tanggal', $month);
+        }
+
+        // Artikel utama
+        $artikel_utama = $query->first();
+
+        // Artikel populer
+        $artikel_populer = Artikel::where('is_published', true)
+                                  ->orderBy('tanggal', 'desc')
+                                  ->take(4)
+                                  ->get();
+
+        // Artikel lainnya (paginasi)
+        $artikel_lainnya = $query->when($artikel_utama, function ($q) use ($artikel_utama) {
+                                        $q->where('id', '!=', $artikel_utama->id);
+                                    })
+                                  ->orderBy('tanggal', 'desc')
+                                  ->paginate(6);
+
+        return view('user.informasi.artikel', compact(
+            'artikel_utama',
+            'artikel_populer',
+            'artikel_lainnya'
+        ));
     }
 
     public function create()
@@ -36,6 +72,7 @@ class ArtikelController extends Controller
 
         $data = $request->only(['judul', 'isi', 'tanggal']);
         $data['created_by'] = Auth::guard('admin')->id();
+        $data['is_published'] = 0;
 
         if ($request->hasFile('gambar')) {
             $data['gambar'] = $request->file('gambar')->store('artikel', 'public');
@@ -76,6 +113,29 @@ class ArtikelController extends Controller
         $artikel->update($data);
 
         return redirect()->route('admin.artikel.index')->with('success', 'Artikel berhasil diperbarui.');
+    }
+
+    public function publish($id)
+    {
+        $artikel = Artikel::findOrFail($id);
+
+        $artikel->is_published = !$artikel->is_published;
+        $artikel->updated_by   = Auth::guard('admin')->id();
+        $artikel->save();
+
+        ActivityLog::create([
+            'admin_id'    => Auth::guard('admin')->id(),
+            'action'      => $artikel->is_published ? 'publish' : 'unpublish',
+            'model'       => 'Artikel',
+            'model_id'    => $artikel->id,
+            'description' => ($artikel->is_published ? 'Publish' : 'Unpublish') .
+                             ' artikel: ' . $artikel->judul,
+        ]);
+
+        return redirect()->back()->with(
+            'success',
+            $artikel->is_published ? 'Artikel berhasil dipublish!' : 'Artikel berhasil di-unpublish!'
+        );
     }
 
     public function destroy($id)

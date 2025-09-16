@@ -41,7 +41,7 @@
         <input type="date" name="tanggal" class="form-control @error('tanggal') is-invalid @enderror"
                value="{{ old('tanggal', $galeri->tanggal ? \Carbon\Carbon::parse($galeri->tanggal)->format('Y-m-d') : '') }}"
         @error('tanggal')
-            <div class="text-danger mt-1">{{ $message }}</div>
+              <div class="text-danger mt-1">{{ $message }}</div>
         @enderror
       </div>
 

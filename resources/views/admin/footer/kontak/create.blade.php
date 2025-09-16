@@ -20,8 +20,8 @@
             </select>
         </div>
 
-        {{-- Deskripsi --}}
-        <div class="mb-3" id="deskripsi-group">
+        {{-- Deskripsi (Hidden by default) --}}
+        <div class="mb-3 d-none" id="deskripsi-group">
             <label class="form-label">Deskripsi</label>
             <textarea name="deskripsi" id="deskripsi" class="form-control" rows="3"></textarea>
         </div>
@@ -35,7 +35,8 @@
         {{-- Input Jam (hanya tampil kalau tipe = jam) --}}
         <div class="mb-3 d-none" id="jam-group">
             <label class="form-label">Jam Kerja</label>
-            <input type="text" name="jam" class="form-control" placeholder="Contoh: Senin - Jumat, 08:00 - 16:00" />
+            <input type="text" name="jam" class="form-control" 
+            placeholder="Contoh: Senin - Jumat, 08:00 - 16:00" />
         </div>
 
         <div class="d-flex justify-content-between">
@@ -67,9 +68,6 @@
         const linkGroup = document.getElementById('link-group');
         const jamGroup = document.getElementById('jam-group');
 
-        // Inisialisasi editor default
-        initEditor();
-
         tipeSelect.addEventListener('change', function() {
             const selected = this.value;
 
@@ -78,20 +76,23 @@
             linkGroup.classList.add('d-none');
             jamGroup.classList.add('d-none');
 
+            // Destroy editor jika ada
             if (editorInstance) {
-                editorInstance.destroy().then(() => editorInstance = null);
+                editorInstance.destroy().then(() => {
+                    editorInstance = null;
+                });
             }
 
+            // Tampilkan sesuai pilihan
             if (selected === 'lokasi') {
                 deskripsiGroup.classList.remove('d-none');
                 linkGroup.classList.remove('d-none');
-                initEditor();
+                setTimeout(() => initEditor(), 100);
             } else if (selected === 'jam') {
                 jamGroup.classList.remove('d-none');
-                // jam tidak pakai wysiwyg
-            } else {
+            } else if (selected) { // telepon, web, email
                 deskripsiGroup.classList.remove('d-none');
-                initEditor();
+                setTimeout(() => initEditor(), 100);
             }
         });
     });

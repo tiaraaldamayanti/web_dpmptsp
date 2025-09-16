@@ -6,6 +6,7 @@
 <h3 class="section-title mb-3">Daftar Pengumuman</h3>
 
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+
     <!-- Left: Data per page -->
     <form method="GET" class="d-flex align-items-center gap-2 flex-wrap flex-sm-nowrap">
         <label for="perPage" class="mb-0">Tampilkan:</label>
@@ -26,16 +27,13 @@
     </div>
 </div>
 
-@if(session('success'))
-    <div class="alert alert-success py-2">{{ session('success') }}</div>
-@endif
-
 <div class="card p-3">
     <div class="table-responsive">
         <table class="table table-bordered table-hover align-middle text-center" id="pengumumanTable">
             <thead class="table-primary">
                 <tr>
                     <th>No</th>
+                    <th>Gambar</th>
                     <th>Judul</th>
                     <th>Isi Singkat</th>
                     <th>Tanggal</th>
@@ -47,8 +45,16 @@
                 @forelse($pengumuman as $index => $item)
                     <tr>
                         <td>{{ ($pengumuman->currentPage() - 1) * $pengumuman->perPage() + $index + 1 }}</td>
+                        <td>
+                            @if($item->gambar)
+                                <img src="{{ asset('uploads/pengumuman/'.$item->gambar) }}" 
+                                     alt="gambar" width="80" class="rounded">
+                            @else
+                                <span class="text-muted">-</span>
+                            @endif
+                        </td>
                         <td class="text-start">{{ $item->judul }}</td>
-                        <td class="text-start">{!! \Illuminate\Support\Str::limit($item->isi, 100, '...') !!}</td>
+                        <td class="text-start">{!! \Illuminate\Support\Str::limit(strip_tags($item->isi), 100, '...') !!}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="text-start">
                             Dibuat: {{ $item->creator->name ?? '-' }}
@@ -58,7 +64,6 @@
                                 </small>
                             @endif
                             <br>
-
                             Diedit: {{ $item->updater->name ?? '-' }}
                             @if($item->updated_at && $item->updated_by)
                                 <br><small class="text-muted">
@@ -66,7 +71,6 @@
                                 </small>
                             @endif
                             <br>
-
                             Dihapus: {{ $item->deleter->name ?? '-' }}
                             @if($item->deleted_at && $item->deleted_by)
                                 <br><small class="text-muted">
@@ -76,11 +80,14 @@
                         </td>
                         <td>
                             <div class="d-flex justify-content-center gap-1 flex-wrap">
+                                
+                                <!-- Tombol lihat modal -->
                                 <button type="button" class="btn btn-primary btn-sm"
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalPengumuman{{ $item->id }}">
                                     <i class="fas fa-eye"></i>
                                 </button>
+
                                 <a href="{{ route('admin.pengumuman.edit', $item->id) }}" 
                                    class="btn btn-warning btn-sm">
                                     <i class="fas fa-edit"></i>
@@ -93,6 +100,27 @@
                                     </button>
                                 </form>
                                 @include('layouts.konfirmasi.hapus')
+
+                                <form action="{{ route('admin.pengumuman.publish', $item->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" 
+                                            class="btn btn-sm {{ $item->is_published ? 'btn-success' : 'btn-secondary' }}"
+                                            title="{{ $item->is_published ? 'Unpublish' : 'Publish' }}">
+                                        <i class="fas {{ $item->is_published ? 'fa-check' : 'fa-upload' }}"></i>
+                                    </button>
+                                </form>
+
+                                <form action="{{ route('admin.pengumuman.popup', $item->id) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit"
+                                            class="btn btn-sm {{ $item->is_popup ? 'btn-info' : 'btn-outline-info' }}"
+                                            title="{{ $item->is_popup ? 'Hapus dari Popup' : 'Set sebagai Popup' }}">
+                                        <i class="fas fa-bullhorn"></i>
+                                    </button>
+                                </form>
+
                             </div>
                         </td>
                     </tr>
@@ -132,6 +160,13 @@
                                             @endif
                                         </small>
                                     </p>
+
+                                    @if($item->gambar)
+                                        <div class="mb-3 text-center">
+                                            <img src="{{ asset('uploads/pengumuman/'.$item->gambar) }}" 
+                                                 alt="gambar" class="img-fluid rounded">
+                                        </div>
+                                    @endif
                                     <div>{!! $item->isi !!}</div>
                                 </div>
                                 <div class="modal-footer">
@@ -140,9 +175,10 @@
                             </div>
                         </div>
                     </div>
+
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center text-muted">Belum ada data pengumuman.</td>
+                        <td colspan="7" class="text-center text-muted">Belum ada data pengumuman.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -165,4 +201,27 @@ document.getElementById('searchInput').addEventListener('keyup', function() {
     });
 });
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil',
+        text: "{{ session('success') }}",
+        confirmButtonColor: '#0d6efd'
+    })
+</script>
+@endif
+
+@if(session('error'))
+<script>
+    Swal.fire({
+        icon: 'error',
+        title: 'Gagal',
+        text: "{{ session('error') }}",
+        confirmButtonColor: '#d33'
+    })
+</script>
+@endif
 @endsection

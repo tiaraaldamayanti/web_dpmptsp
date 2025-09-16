@@ -6,6 +6,12 @@
     <title>{{ $berita->judul }}</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f9f9f9;
+    }
     .berita-show-container {
         max-width: 1100px;
         margin: 170px auto 50px auto; 
@@ -62,7 +68,7 @@
         <p>{{ \Carbon\Carbon::parse($berita->created_at)->translatedFormat('d F Y') }}</p>
 
         @if($berita->gambar)
-            <img src="{{ asset('storage/'.$berita->gambar) }}" alt="{{ $berita->judul }}">
+            <img src="{{ asset('uploads/berita/'.$berita->gambar) }}" alt="{{ $berita->judul }}">
         @endif
 
         <div class="content">

@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <title>Halaman Pengaduan</title>
     <link rel="stylesheet" href="{{ asset('css/mekanisme/mekanisme.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
-</head>
+    <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet"> 
 <body>
+    
     @include('layouts.navbar')
 
     <div class="pengaduan-container">

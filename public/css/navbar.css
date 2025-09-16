@@ -1,9 +1,9 @@
-/* --- Header (logo) --- */
+/* ------------------- Header (Logo) ------------------- */
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 20px;
+  padding: 15px 20px;
   background-color: white;
   border-bottom: 1px solid #ddd;
   position: fixed;
@@ -34,12 +34,12 @@
   height: 55px; 
 }
 
-/* --- Navbar --- */
+/* ------------------- Navbar Desktop ------------------- */
 .nav {
   background-color: #ffffff;
   border-bottom: 1px solid #ddd;
   position: fixed;
-  top: 90px;
+  top: 85px; 
   left: 0;
   right: 0;
   z-index: 999;
@@ -49,13 +49,13 @@
   list-style: none;
   display: flex;
   justify-content: center;
-  padding: 6px 0;
+  padding: 0;
   margin: 0;
 }
 
 .nav ul li {
   position: relative;
-  margin: 0 50px;
+  margin: 0 40px;
 }
 
 .nav ul li a {
@@ -64,8 +64,9 @@
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 0;
+  gap: 4px;
+  padding: 17px 0; 
+  line-height: 1.4; 
   transition: color 0.3s;
 }
 
@@ -73,22 +74,29 @@
   color: #007bff;
 }
 
-/* Dropdown menu */
+/* ------------------- Dropdown Menu ------------------- */
 .nav ul li ul {
   position: absolute;
   top: 100%;
   left: 0;
+  width: max-content; 
+  min-width: 140px;
   background-color: #ffffff;
   border: 1px solid #ddd;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 8px 8px;
   padding: 0;
-  display: none;
-  min-width: 160px;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  z-index: 998;
+  display: block;
 }
 
 .nav ul li:hover ul {
-  display: block;
+  max-height: 500px;
+  opacity: 1;
 }
 
 .nav ul li ul li {
@@ -97,7 +105,7 @@
 
 .nav ul li ul li a {
   display: block;
-  padding: 10px 16px;
+  padding: 8px 16px;
   font-weight: 500;
   color: #002147;
   border-bottom: 1px solid #f0f0f0;
@@ -105,14 +113,14 @@
 
 .nav ul li ul li:last-child a {
   border-bottom: none;
-  border-radius: 0 0 10px 10px;
+  border-radius: 0 0 8px 8px;
 }
 
 .nav ul li ul li a:hover {
   background-color: #f5f5f5;
 }
 
-/* Mobile Navbar */
+/* ------------------- Mobile Navbar ------------------- */
 .mobile-navbar {
   display: none;
   position: fixed;
@@ -120,7 +128,7 @@
   left: 0;
   right: 0;
   background-color: white;
-  padding: 15px 20px;
+  padding: 12px 20px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
   z-index: 1002;
 }
@@ -141,16 +149,18 @@
   color: #002147;
 }
 
+/* ------------------- Navbar Hide Animation ------------------- */
 .header, .nav {
-  transition: top 1s ease, opacity 1s ease;
+  transition: transform 0.6s ease, opacity 0.6s ease;
 }
 
 .header.hide, .nav.hide {
-  top: -100px;    
-  opacity: 0;     
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* Sidebar */
+/* ------------------- Sidebar ------------------- */
 .sidebar {
   position: fixed;
   top: 0;
@@ -180,6 +190,7 @@
 .sidebar-header h3{
   margin-left: 15px;
 }
+
 .sidebar-close {
   font-size: 24px;
   cursor: pointer;
@@ -188,7 +199,7 @@
 }
 
 .sidebar-menu {
-  padding: 20px 0;
+  padding: 10px 0;
 }
 
 .sidebar-menu ul {
@@ -203,7 +214,7 @@
 
 .sidebar-menu li a {
   display: block;
-  padding: 15px 20px;
+  padding: 12px 20px;
   text-decoration: none;
   color: #002147;
   font-weight: 600;
@@ -212,6 +223,7 @@
 
 .sidebar-menu li a:hover {
   background-color: #f5f5f5;
+  color: #2563eb; 
 }
 
 .sidebar-menu li a i {
@@ -219,18 +231,14 @@
   width: 20px;
 }
 
-/* Dropdown dalam sidebar */
+/* Dropdown Sidebar */
 .sidebar-dropdown {
   display: none;
   background-color: #f9f9f9;
 }
 
-.sidebar-dropdown li {
-  border-bottom: none;
-}
-
 .sidebar-dropdown li a {
-  padding: 10px 20px 10px 50px;
+  padding: 8px 20px 8px 50px;
   font-weight: 500;
   font-size: 14px;
 }
@@ -251,12 +259,7 @@
   display: block;
 }
 
-.sidebar-menu li a:hover {
-  color: #2563eb; 
-}
-
-
-/* Overlay */
+/* ------------------- Overlay ------------------- */
 .sidebar-overlay {
   position: fixed;
   top: 0;
@@ -272,26 +275,20 @@
   display: block;
 }
 
-/* Responsive Design */
+/* ------------------- Responsive ------------------- */
 @media (max-width: 820px) {
-  /* Hide desktop navbar */
-  .topbar, .header, .nav {
+  .header, .nav {
     display: none;
   }
-
-  /* Show mobile navbar */
   .mobile-navbar {
     display: block;
   }
 }
 
 @media (max-width: 768px) {
-  /* Hide desktop navbar */
-  .topbar, .header, .nav {
+  .header, .nav {
     display: none;
   }
-
-  /* Show mobile navbar */
   .mobile-navbar {
     display: block;
   }

@@ -22,17 +22,27 @@ class KontakController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'tipe' => 'required|in:lokasi,telepon,web,email,jam',
-            'deskripsi' => 'nullable|string',
-            'link' => 'nullable|string', // tambahin validasi link
-        ]);
+{
+    $request->validate([
+        'tipe' => 'required|in:lokasi,telepon,web,email,jam',
+        'deskripsi' => 'nullable|string',
+        'link' => 'nullable|string',
+        'jam' => 'nullable|string'
+    ]);
 
-        Kontak::create($request->only(['tipe', 'deskripsi', 'link']));
+    $data = $request->all();
 
-        return redirect()->route('admin.kontak.index')->with('success', 'Kontak berhasil ditambahkan.');
+    // kalau tipe jam, pakai input jam untuk kolom deskripsi
+    if ($request->tipe === 'jam') {
+        $data['deskripsi'] = $request->jam;
     }
+
+    Kontak::create($data);
+
+    return redirect()->route('admin.kontak.index')
+                     ->with('success', 'Kontak berhasil ditambahkan.');
+}
+
 
     public function edit(Kontak $kontak)
     {
@@ -42,17 +52,25 @@ class KontakController extends Controller
     }
 
     public function update(Request $request, Kontak $kontak)
-    {
-        $request->validate([
-            'tipe' => 'required|in:lokasi,telepon,web,email,jam',
-            'deskripsi' => 'nullable|string',
-            'link' => 'nullable|string', 
-        ]);
+{
+    $request->validate([
+        'tipe' => 'required|in:lokasi,telepon,web,email,jam',
+        'deskripsi' => 'nullable|string',
+        'link' => 'nullable|string',
+        'jam' => 'nullable|string'
+    ]);
 
-        $kontak->update($request->only(['tipe', 'deskripsi', 'link']));
+    $data = $request->all();
 
-        return redirect()->route('admin.kontak.index')->with('success', 'Kontak berhasil diupdate.');
+    if ($request->tipe === 'jam') {
+        $data['deskripsi'] = $request->jam;
     }
+
+    $kontak->update($data);
+
+    return redirect()->route('admin.kontak.index')
+                     ->with('success', 'Kontak berhasil diupdate.');
+}
 
     public function destroy(Kontak $kontak)
     {

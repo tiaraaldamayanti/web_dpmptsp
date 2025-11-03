@@ -12,15 +12,16 @@
         padding: 0;
         background-color: #f9f9f9;
     }
+
     .berita-show-container {
         max-width: 1100px;
-        margin: 170px auto 50px auto; 
+        margin: 200px auto 50px auto; 
         padding: 0 20px;
         text-align: center;
     }
 
     .berita-show-container h1 {
-        font-size: 2rem;
+        font-size: 1.8rem;
         font-weight: bold;
         margin-bottom: 10px;
     }
@@ -57,6 +58,33 @@
 
     .berita-show-container .btn-back:hover {
         background: #0b5ed7;
+    }
+
+    @media (max-width: 768px) {
+        .berita-show-container {
+            margin: 100px 20px 50px 20px; 
+        }
+
+        .berita-show-container h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .berita-show-container p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+    }
+
+    @media (max-width: 430px) {
+        .berita-show-container {
+            margin: 100px auto 50px auto; 
+        }
+
+        .berita-show-container h1 {
+            font-size: 1.2rem;
+        }
     }
     </style>
 </head>

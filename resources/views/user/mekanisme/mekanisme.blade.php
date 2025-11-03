@@ -75,5 +75,8 @@
             </div>
         </div>
     </div>
+     <footer class="footer-section">
+    @include('layouts.footer')
+</footer>
 </body>
 </html>

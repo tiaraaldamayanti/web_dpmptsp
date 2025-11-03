@@ -85,15 +85,34 @@ body {
 
 .accordion-body ol {
     list-style-position: outside;
-    padding-left: 25px; /* atur jarak angka dengan teks */
+    padding-left: 25px;
     margin-left: 5px;
 }
 
 .accordion-body ol li {
-    text-align: justify;   /* biar teks rata kanan kiri */
-    margin-bottom: 6px;    /* jarak antar item */
+    text-align: justify;   
+    margin-bottom: 6px;    
 }
 
+@media (max-width: 1024px) {
+    .judul{
+        margin-top: 70px;
+        margin-bottom: 20px;
+    }
+
+    .garis{
+        margin-top: 50px;
+    }
+    
+    .container {
+        max-width: 85%;  
+        padding: 20px;   
+    }
+
+    .judul-wrapper {
+        margin-top: 150px;  
+    }
+}
 
 @media (max-width: 768px) {
     .judul-wrapper {
@@ -102,7 +121,7 @@ body {
     }
 
     .judul {
-        font-size: 16px;
+        font-size: 20px;
         max-width: 320px;
     }
 
@@ -124,16 +143,22 @@ body {
 
     .accordion-header {
         padding: 12px 16px;
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .accordion-header::after {
         right: 15px;
-        font-size: 12px;
+        font-size: 14px;
     }
 
     .accordion-body {
         padding: 12px 16px;
-        font-size: 12px;
+        font-size: 14px;
     }
+}
+
+@media (max-width: 430px) {
+ .judul-wrapper{
+    margin-top: 50px;
+ }
 }

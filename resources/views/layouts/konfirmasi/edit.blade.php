@@ -17,18 +17,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     title: 'Yakin Update?',
                     html: `<span style="font-size:15px;">Apakah Anda yakin ingin memperbarui data ini?</span>`,
                     showCancelButton: true,
-                    confirmButtonText: 'Ya, Update',
+                    confirmButtonText: 'Ya, Perbarui',
                     cancelButtonText: 'Batal',
                     confirmButtonColor: '#0d6efd',
                     cancelButtonColor: '#d33',
-                    reverseButtons: true, // 🔄 tombol Ya di kiri, Batal di kanan
+                    reverseButtons: true, 
                     customClass: {
                         title: 'swal-title',
                         htmlContainer: 'swal-text'
                     }
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        form.submit(); // submit form setelah konfirmasi
+                        form.submit(); 
                     }
                 });
             });

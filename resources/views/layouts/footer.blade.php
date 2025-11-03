@@ -30,7 +30,6 @@ $kontakTipe = $kontak->keyBy('tipe');
   <!-- CSS -->
   <link rel="stylesheet" href="{{ asset('css/footer.css') }}">
 </head>
-<body>
 
 <footer class="footer" role="contentinfo">
   <div class="footer-content">
@@ -129,5 +128,4 @@ $kontakTipe = $kontak->keyBy('tipe');
   </div>
 </footer>
 
-</body>
 </html>

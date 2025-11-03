@@ -22,6 +22,7 @@
     </div>
 
     <div class="container">
+        <div id="asnDataContainer" data-asn='@json($asnByYear)'></div>
         <!-- Input Tahun -->
         <input type="number" id="currentYear" class="year-input" value="{{ $year ?? now()->year }}">
         
@@ -38,10 +39,15 @@
         <img class="modal-content" id="modalImage">
         <div id="caption"></div>
     </div>
+    
 
+    <!-- Footer -->
+    @include('layouts.footer')
+    
 <script>
     // Data dari Laravel
-    const asnData = @json($asnByYear);
+    const asnData = JSON.parse(document.getElementById('asnDataContainer').dataset.asn);
+
 
     // Ambil daftar tahun
     const years = Object.keys(asnData).map(Number).sort((a,b)=>a-b);

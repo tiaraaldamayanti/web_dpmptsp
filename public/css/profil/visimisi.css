@@ -76,6 +76,26 @@ body {
 }
 
 /* Responsive */
+@media (max-width: 820px) {
+    .judul-wrapper{
+        margin-top: 100px;
+    }
+
+    .visi-box {
+        width: 80%; 
+        margin: 0 auto;
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+    .misi-box {
+        width: 80%; 
+        margin: 0 auto;
+        margin-bottom: 30px;
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+}
+
 @media (max-width: 768px) {
     .visi-misi-section {
         margin: 10px auto;
@@ -87,7 +107,7 @@ body {
     }
 
     .judul {
-        font-size: 16px;
+        font-size: 20px;
         max-width: 320px;
     }
 
@@ -95,13 +115,5 @@ body {
         height: 2px;
         background-color: gold;
         min-width: 40px; 
-    }
-
-    .visi-box,
-    .misi-box {
-        width: 80%; 
-        margin: 0 auto;
-        padding: 15px 20px;
-        font-size: 14px;
     }
 }

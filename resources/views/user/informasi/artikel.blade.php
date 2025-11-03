@@ -79,7 +79,7 @@
                                         @endif
                                         <div>
                                             <p>{{ Str::limit($populer->judul, 50) }}</p>
-                                            <small>{{ \Carbon\Carbon::parse($populer->tanggal)->diffForHumans() }}</small>
+                                            <small>{{ \Carbon\Carbon::parse($populer->tanggal)->locale('id')->diffForHumans() }}</small>
                                         </div>
                                     </a>
                                 @endforeach

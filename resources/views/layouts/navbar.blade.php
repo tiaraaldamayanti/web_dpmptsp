@@ -54,7 +54,6 @@
       <a href="#"><i class="fas fa-file-alt"></i> Perizinan</a>
       <ul>
         <li><a href="{{ route('jenislayanan') }}">Jenis Layanan dan Persyaratan</a></li>
-        <li><a href="{{ route('dashboardperizinan') }}">Dashboard Perizinan</a></li>
         <li><a href="{{ route('sop') }}">SP dan SOP</a></li>
         <li><a href="{{ route('regulasi') }}">Regulasi</a></li>
         <li><a href="{{ route('penghargaan') }}">Penghargaan</a></li>
@@ -123,7 +122,7 @@
           <li><a href="{{ route('tupoksi') }}">Tupoksi</a></li>
           <li><a href="{{ route('struktur') }}">Struktur Organisasi</a></li>
           <li><a href="{{ route('maklumat') }}">Maklumat</a></li>
-          <li><a href="#">Nilai IKM</a></li>
+          <li><a href="{{ route('NilaiIKM') }}">Nilai IKM</a></li>
         </ul>
       </li>
 
@@ -131,7 +130,6 @@
         <a href="#"><i class="fas fa-file-alt"></i> Perizinan</a>
         <ul class="sidebar-dropdown">
           <li><a href="{{ route('jenislayanan') }}">Jenis Layanan dan Persyaratan</a></li>
-          <li><a href="{{ route('dashboardperizinan') }}">Dashboard Perizinan</a></li>
           <li><a href="{{ route('sop') }}">SP dan SOP</a></li>
           <li><a href="{{ route('regulasi') }}">Regulasi</a></li>
           <li><a href="{{ route('penghargaan') }}">Penghargaan</a></li>

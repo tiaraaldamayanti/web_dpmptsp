@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('artikel', function (Blueprint $table) {
             $table->id();
             $table->string('judul');
-            $table->string('slug')->unique(); // slug unik kayak berita
+            $table->string('slug')->unique();
             $table->text('isi');
             $table->string('gambar')->nullable();
             $table->date('tanggal');

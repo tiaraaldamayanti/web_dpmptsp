@@ -1,5 +1,5 @@
 @php
-        // =========================
+    // =========================
     // Hero Section
     // =========================
     use App\Models\Hero;
@@ -38,6 +38,7 @@
     use App\Models\Galeri;
     $galeriJs = Galeri::latest()->get();
     $galeri = Galeri::latest()->get();
+    $galeriPublished = $galeri->filter(fn($g) => $g->is_published);
 
     // =========================
     // Video Section
@@ -54,25 +55,28 @@
         );
         return $matches[1] ?? null;
     }
-
+    $first = $videos->first();
+    $firstId = getYoutubeId($first->link_youtube);
+    
     // =========================
     // Berita Section
     // =========================
     use App\Models\Berita;
     $berita = Berita::latest()->take(8)->get();
+    $beritaPublished = $berita->filter(fn($b) => $b->is_published)->take(7);
 
     // =========================
     // Artikel Section
     // =========================
     use App\Models\Artikel;
     $artikel = Artikel::latest()->take(8)->get();
+    $artikelPublished = $artikel->filter(fn($a) => $a->is_published)->take(7);
 @endphp
-
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Dinas Penanaman Modal dan Pelayananan Terpadu Satu Pintu</title>
 
   <link rel="stylesheet" href="{{ asset('css/index.css') }}">
@@ -100,7 +104,7 @@
   @include('layouts.navbar')
 
 <!-- Popup Modal -->
-<div id="maklumatModal" class="popup">
+<div id="pengumumanModal" class="popup">
     <div class="popup-content">
         <div class="popup-header">
             <div class="header-left">
@@ -192,7 +196,7 @@
           <img src="{{ asset('img/icons/oss.png') }}" class="fitur-img" alt="OSS">
           <p>Online Single Submission</p>
         </a>
-        <a href="#" class="fitur-box animate-on-scroll">
+        <a href="https://lkpmonline.bkpm.go.id/" class="fitur-box animate-on-scroll">
           <img src="{{ asset('img/icons/lkpm.png') }}" class="fitur-img" alt="LKPM">
           <p>LKPM</p>
         </a>
@@ -214,7 +218,7 @@
           <img src="{{ asset('img/icons/regulasi.png') }}" class="fitur-img" alt="Regulasi">
           <p>Regulasi</p>
         </a>
-        <a href="#" class="fitur-box animate-on-scroll">
+        <a href="https://dpmptsp.cimahikota.go.id/halaman/by-sektor" class="fitur-box animate-on-scroll">
           <img src="{{ asset('img/icons/peta.png') }}" class="fitur-img" alt="Peta Investasi">
           <p>Peta Investasi</p>
         </a>
@@ -335,11 +339,6 @@
 
     <div class="swiper berita-swiper">
       <div class="swiper-wrapper">
-        @php
-          // Filter berita yang dipublish dan batasi maksimal 7
-          $beritaPublished = $berita->filter(fn($b) => $b->is_published)->take(7);
-        @endphp
-
         @forelse ($beritaPublished as $item)
           <div class="swiper-slide">
             <div class="card-berita">
@@ -394,11 +393,6 @@
 
     <div class="swiper artikel-swiper">
       <div class="swiper-wrapper">
-        @php
-          // Filter artikel yang dipublish dan batasi maksimal 7
-          $artikelPublished = $artikel->filter(fn($a) => $a->is_published)->take(7);
-        @endphp
-
         @forelse ($artikelPublished as $item)
           <div class="swiper-slide">
             <div class="card-artikel">
@@ -445,41 +439,26 @@
 
 <div class="photo-section">
   <h2 class="section-title">FOTO KEGIATAN</h2>
-
-  @php
-    $galeriPublished = $galeri->filter(fn($g) => $g->is_published);
-  @endphp
-
   @if($galeriPublished->count() > 0)
     <div class="slider-wrapper">
-      <div class="slider-btn prev photo-prev">&#10094;</div>
-      <div class="slider-btn next photo-next">&#10095;</div>
+    <!-- Tombol navigasi -->
+    <div class="photo-prev slider-btn">&#10094;</div>
+    <div class="photo-next slider-btn">&#10095;</div>
 
-      <div class="photo-grid">
-        @foreach($galeriPublished->take(4) as $index => $item)
-          <div class="photo-item photo">
+    <!-- Grid foto -->
+    <div class="photo-grid">
+        @foreach($galeriPublished->take(8) as $item)
+        <div class="photo-item">
             <img src="{{ asset('storage/'.$item->foto) }}" alt="{{ $item->judul }}">
             <div class="photo-overlay">
-              <div class="photo-title">{{ $item->judul }}</div>
-              <div class="photo-date">
-                {{ $item->tanggal
-                    ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y')
-                    : ($item->created_at
-                        ? $item->created_at->timezone('Asia/Jakarta')->translatedFormat('d F Y H:i')
-                        : '-') }}
-              </div>
+                <div class="photo-title">{{ $item->judul }}</div>
+                <div class="photo-date">{{ $item->tanggal ? \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') : '-' }}</div>
             </div>
-          </div>
+        </div>
         @endforeach
-      </div>
     </div>
+</div>
 
-    <div class="slide-indicators"></div>
-    <div class="foto-footer mt-2" style="padding:5px 0; text-align:right;">
-      <a href="{{ route('galeri.index') }}" class="selengkapnya-link">
-        Selengkapnya <i class="fas fa-arrow-right"></i>
-      </a>
-    </div>
 
   @else
     <div class="text-center py-5">
@@ -518,11 +497,6 @@
              data-aos-offset="50"
              data-aos-delay="20">
             @if($videos->count() > 0)
-                @php
-                    $first = $videos->first();
-                    $firstId = getYoutubeId($first->link_youtube);
-                @endphp
-
                 @if($firstId)
                     <iframe id="main-video"
                             src="https://www.youtube.com/embed/{{ $firstId }}"
@@ -562,8 +536,6 @@
         </a>
     </div>
 </div>
-
-
 
 
 <!-- Statistics Section -->
@@ -714,20 +686,20 @@ function initHeroSlider() {
 }
 
 // =========================
-// MODAL FUNCTIONS (MAKLUMAT, PENGUMUMAN & AGENDA)
+// MODAL FUNCTIONS (PENGUMUMAN & AGENDA)
 // =========================
 function initModals() {
-    // ---------- Modal Maklumat ----------
-    const maklumat = document.getElementById('maklumatModal');
-    if (maklumat) {
-        const closeBtn = maklumat.querySelector('.popup-close');
-        maklumat.style.display = 'flex';
-        closeBtn?.addEventListener('click', () => maklumat.style.display = 'none');
-        maklumat.addEventListener('click', e => {
-            if (e.target === maklumat) maklumat.style.display = 'none';
+    // ---------- Modal Pengumuman Pop up ----------
+    const pengumuman = document.getElementById('pengumumanModal');
+    if (pengumuman) {
+        const closeBtn = pengumuman.querySelector('.popup-close');
+        pengumuman.style.display = 'flex';
+        closeBtn?.addEventListener('click', () => pengumuman.style.display = 'none');
+        pengumuman.addEventListener('click', e => {
+            if (e.target === pengumuman) pengumuman.style.display = 'none';
         });
 
-        // Slider Maklumat
+        // Slider pengumuman
         const slider = document.getElementById('customSlider');
         const prevBtn = document.getElementById('prevBtn');
         const nextBtn = document.getElementById('nextBtn');
@@ -754,31 +726,31 @@ function initModals() {
         nextBtn?.addEventListener('click', e => { e.preventDefault(); nextSlide(); });
         indicators.forEach((ind, i) => ind.addEventListener('click', e => { e.preventDefault(); goToSlide(i); }));
         document.addEventListener('keydown', e => {
-            if (maklumat.style.display === 'block') {
+            if (pengumuman.style.display === 'block') {
                 if (e.key === 'ArrowLeft') prevSlide();
                 if (e.key === 'ArrowRight') nextSlide();
             }
         });
 
-        document.querySelectorAll('.maklumat-trigger').forEach(btn => {
+        document.querySelectorAll('.pengumuman-trigger').forEach(btn => {
             btn.addEventListener('click', e => {
                 e.preventDefault();
-                maklumat.style.display = 'block';
+                pengumuman.style.display = 'block';
                 document.body.style.overflow = 'hidden';
                 setTimeout(updateSlider, 100);
             });
         });
 
-        function closeMaklumatModal() {
-            maklumat.style.display = 'none';
+        function closepengumumanModal() {
+            pengumuman.style.display = 'none';
             document.body.style.overflow = 'auto';
             currentSlide = 0; isAnimating = false;
             setTimeout(updateSlider, 100);
         }
 
-        closeBtn?.addEventListener('click', closeMaklumatModal);
-        window.addEventListener('click', e => { if (e.target === maklumat) closeMaklumatModal(); });
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && maklumat.style.display === 'block') closeMaklumatModal(); });
+        closeBtn?.addEventListener('click', closepengumumanModal);
+        window.addEventListener('click', e => { if (e.target === pengumuman) closePengumumanModal(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && pengumuman.style.display === 'block') closeMaklumatModal(); });
 
         updateSlider();
     }
@@ -819,23 +791,44 @@ function initModals() {
 }
 
 // =========================
-// SWIPER INITIALIZATION
+// BERITA & ARTIKEL
 // =========================
 function initSwipers() {
     const beritaSwiper = new Swiper(".berita-swiper", {
         slidesPerView: 4,
         spaceBetween: 20,
         navigation: { nextEl: ".berita-next", prevEl: ".berita-prev" },
-        breakpoints: { 320:{slidesPerView:1},480:{slidesPerView:1},768:{slidesPerView:2},1024:{slidesPerView:3},1200:{slidesPerView:4} }
+        grabCursor: true,
+        touchStartPreventDefault: false,
+        passiveListeners: false,
+        touchReleaseOnEdges: true, 
+        breakpoints: {
+            320:{ slidesPerView: 1.2, spaceBetween: 12 },
+            480:{ slidesPerView: 1.5 },
+            768:{ slidesPerView: 2 },
+            1024:{ slidesPerView: 3 },
+            1200:{ slidesPerView: 4 }
+        }
     });
 
     const artikelSwiper = new Swiper(".artikel-swiper", {
         slidesPerView: 4,
         spaceBetween: 20,
         navigation: { nextEl: ".artikel-next", prevEl: ".artikel-prev" },
-        breakpoints: { 320:{slidesPerView:1},480:{slidesPerView:1},768:{slidesPerView:2},1024:{slidesPerView:3},1200:{slidesPerView:4} }
+        grabCursor: true,
+        touchStartPreventDefault: false,
+        passiveListeners: false,
+        touchReleaseOnEdges: true, 
+        breakpoints: {
+            320:{ slidesPerView: 1.2, spaceBetween: 12 },
+            480:{ slidesPerView: 1.5 },
+            768:{ slidesPerView: 2 },
+            1024:{ slidesPerView: 3 },
+            1200:{ slidesPerView: 4 }
+        }
     });
 }
+
 
 // =========================
 // VIDEO SECTION
@@ -884,7 +877,7 @@ function initPhotoSection() {
     let currentIndex = 0;
     const itemsPerPage = 4;
     const totalPages = Math.ceil(items.length / itemsPerPage);
-
+ 
     function updatePhotoGrid() {
         items.forEach((item, idx) => {
             const page = Math.floor(idx / itemsPerPage);
@@ -894,7 +887,7 @@ function initPhotoSection() {
 
     const prevBtn = document.querySelector('.photo-prev');
     const nextBtn = document.querySelector('.photo-next');
-
+  
     if (prevBtn && nextBtn && totalPages > 1) {
         prevBtn.style.display = 'block'; 
         nextBtn.style.display = 'block';
@@ -910,6 +903,7 @@ function initPhotoSection() {
         prevBtn?.style.setProperty('display','none'); 
         nextBtn?.style.setProperty('display','none');
     }
+    
 
     updatePhotoGrid();
 
@@ -1002,19 +996,6 @@ class VisitorStats {
 }
 
 document.addEventListener("DOMContentLoaded", () => new VisitorStats().initialize());
-
-// =========================
-// LIVECHAT WIDGET
-// =========================
-(function() {
-    const s1 = document.createElement('script');
-    s1.async = true;
-    s1.src = 'https://livechat.ocaindonesia.co.id/widget-min.js';
-    s1.setAttribute('license','67625b51abfc560021e956e1');
-    document.getElementsByTagName('script')[0].parentNode.insertBefore(s1, document.getElementsByTagName('script')[0]);
-})();
 </script>
-
-
 </body> 
 </html>

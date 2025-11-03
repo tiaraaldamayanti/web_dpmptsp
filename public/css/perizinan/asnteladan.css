@@ -204,19 +204,62 @@ body {
   to {opacity: 1; transform: scale(1);}
 }
 
-/* Responsive */
 @media (max-width: 768px) {
-    .container {
-        width: 90%; 
-        padding: 20px;
-    }
-    .slide {
-        flex-direction: column; 
-        gap: 15px;
-        align-items: center;
-    }
-    .photo {
-        width: 150px; 
-        height: 200px;
-    }
+  .container {
+      max-width: 700px;
+      margin: 20px;
+      background-color: #fff;
+      border-radius: 12px;
+      padding: 0;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+  }
+
+  .judul-wrapper {
+      margin-top: 100px;
+  }
+
+  .judul {
+      font-size: 20px;
+  }
+  
+  .garis {
+      height: 2px;
+      background-color: gold;
+      min-width: 40px; 
+  }
+  
+  .year-input {
+    padding: 30px;
+  }
+
+  .photo {
+    margin-bottom: 50px;
+  }
+}
+
+@media (max-width: 430px) {
+  .judul-wrapper {
+      margin-top: 100px;
+  }
+
+  .judul {
+      font-size: 18px;
+  }
+
+  .garis {
+      height: 2px;
+      background-color: gold;
+      min-width: 40px; 
+  }
+
+  .slide {
+      flex-direction: column; 
+      gap: 15px;
+      align-items: center;
+  }
+
+  .photo {
+    width: 150px; 
+    height: 200px;
+  }
 }

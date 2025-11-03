@@ -8,7 +8,7 @@
     <style>
     .artikel-show-container {
         max-width: 1100px;
-        margin: 170px auto 50px auto; 
+        margin: 200px auto 50px auto; 
         padding: 0 20px;
         text-align: center;
     }
@@ -51,6 +51,33 @@
 
     .artikel-show-container .btn-back:hover {
         background: #0b5ed7;
+    }
+
+    @media (max-width: 768px) {
+        .artikel-show-container {
+            margin: 100px 20px 50px 20px; 
+        }
+
+        .artikel-show-container h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .artikel-show-container p {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+    }
+
+    @media (max-width: 430px) {
+        .artikel-show-container {
+            margin: 100px auto 50px auto; 
+        }
+
+        .artikel-show-container h1 {
+            font-size: 1.2rem;
+        }
     }
     </style>
 </head>

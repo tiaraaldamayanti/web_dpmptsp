@@ -1,55 +1,70 @@
-/* FOOTER */
+/* FOOTER - FIXED VERSION */
 .footer {
   background-color: #0a2453;
   color: white;
   padding: 40px 20px;
   font-family: sans-serif;
-  margin-bottom: 0;
+  margin: 0;
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
 }
 
+.footer * {
+  box-sizing: border-box;
+}
+
+.footer-section {
+  margin: 0;
+  padding: 0;
+}
+
+.footer-section > .footer {
+  margin: 0;
+}
+
 .footer-content {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 50px;
-  max-width: 1200px;
-  margin: auto;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: space-between !important;
+  gap: 50px !important;
+  max-width: 1200px !important;
+  margin: auto !important;
 }
 
 .footer-col {
-  flex: 1;
-  min-width: 250px;
-  text-align: left;
+  flex: 1 !important;
+  min-width: 250px !important;
+  text-align: left !important;
 }
 
 .footer-col,
 .footer-col a,
 .footer-col span,
 .footer-col p {
-  font-family: sans-serif;
-  font-size: 14px;
-  color: white;
-  line-height: 1.6;
+  font-family: sans-serif !important;
+  font-size: 14px !important;
+  color: white !important;
+  line-height: 1.6 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .footer-col h5 {
-  font-size: 18px;
-  margin-bottom: 15px;
-  position: relative;
-  color: gold;
-  text-align: center;
+  font-size: 18px !important;
+  margin-bottom: 15px !important;
+  position: relative !important;
+  color: gold !important;
+  text-align: center !important;
 }
 
 .footer-col h5::after {
-  content: '';
-  display: block;
-  width: 50px;
-  height: 3px;
-  background-color: gold;
-  margin: 8px auto 0 auto;
-  border-radius: 2px;
+  content: '' !important;
+  display: block !important;
+  width: 50px !important;
+  height: 3px !important;
+  background-color: gold !important;
+  margin: 8px auto 0 auto !important;
+  border-radius: 2px !important;
 }
 
 /* Map khusus section "Lokasi Kami" */
@@ -61,41 +76,40 @@
   border: 0;
 }
 
-
 /* Social Icons */
 .social-title {
-  text-align: center;
-  margin-top: 15px;
-  margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: normal;
-  color: #f9f9f9;
+  text-align: center !important;
+  margin-top: 45px !important;
+  margin-bottom: 8px !important;
+  font-size: 14px !important;
+  font-weight: normal !important;
+  color: #f9f9f9 !important;
 }
 
 .social-icons {
-  margin-top: 12px;
-  display: flex;
-  justify-content: center;
-  gap: 10px;
+  margin-top: 12px !important;
+  display: flex !important;
+  justify-content: center !important;
+  gap: 10px !important;
 }
 
 .social-icons a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.15);
-  color: white;
-  transition: transform 0.3s ease, background 0.3s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,0.15) !important;
+  color: white !important;
+  transition: transform 0.3s ease, background 0.3s ease !important;
 }
 
 .social-icons a:hover {
-  transform: scale(1.1);
-  background: gold;
-  color: #0a2453;
+  transform: scale(1.1) !important;
+  background: gold !important;
+  color: #0a2453 !important;
 }
 
 /* Map */
@@ -106,95 +120,150 @@
   min-height: 150px;
 }
 
-/* Kontak */
+/* Kontak - FIXED */
 .contact-item {
-  display: flex;
-  align-items: flex-start;
-  margin-bottom: 12px;
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 10px !important;
+  margin: 0 0 12px 0 !important;
+  padding: 0 !important;
 }
 
 .contact-item i {
-  min-width: 20px;
-  text-align: center;
-  margin-right: 10px;
-  color: #f9f9f9;
-  font-size: 15px;
-  margin-top: 3px;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  flex-shrink: 0 !important;
+  text-align: center !important;
+  margin: 3px 0 0 0 !important;
+  padding: 0 !important;
+  color: #f9f9f9 !important;
+  font-size: 15px !important;
+}
+
+.contact-item span,
+.contact-item a {
+  flex: 1 !important;
+  word-break: break-word !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .contact-item a {
-  color: white;
-  text-decoration: underline;
+  color: white !important;
+  text-decoration: underline !important;
+}
+
+.contact-item i.fa-globe + a {
+  margin-left: -8px !important; 
+  display: inline-block !important; 
 }
 
 /* Footer bottom */
 .footer-bottom {
-  text-align: center;
-  margin-top: 30px;
-  font-size: 14px;
-  padding-top: 10px;
+  text-align: center !important;
+  margin-top: 30px !important;
+  font-size: 14px !important;
+  padding-top: 10px !important;
+}
+
+/* Reset untuk wrapper */
+.footer-section {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.footer-section .footer {
+  margin: 0 !important;
 }
 
 @media (max-width: 820px) {
   .footer-content {
-    flex-direction: column;
-    align-items: center;
-    gap: 30px;
-    min-height: calc(100% + 120px);
-    padding-bottom: 120px;
+    flex-direction: column !important;
+    align-items: center !important;
+    gap: 30px !important;
+    min-height: calc(100% + 140px) !important; 
+    padding-bottom: 140px !important;
   }
 
   .footer-col:nth-child(2) {
-    display: none;
+    display: none !important;
   }
 
   .footer-col:first-child { 
-    order: 1;
+    order: 1 !important;
   }
   
   .footer-col:last-child { 
-    order: 2;
+    order: 2 !important;
   } 
 
   .footer-col:first-child .social-title {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    text-align: center;
-    margin-top: 280px;
-    z-index: 10;
-    font-weight: bold;
+    position: absolute !important;
+    top: 100% !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    text-align: center !important;
+    margin-top: 360px !important; 
+    z-index: 10 !important;
+    font-weight: bold !important;
   }
 
   .footer-col:first-child .social-icons {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    margin-top: 320px;
-    z-index: 10;
+    position: absolute !important;
+    top: 100% !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 100% !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-top: 400px !important;
+    z-index: 10 !important;
   }
 
   .footer-bottom {
-    order: 3;
-    position: relative;
-    z-index: 5;
+    order: 3 !important;
+    position: relative !important;
+    z-index: 5 !important;
   }
 
   .footer-col {
-    width: 100%;
-    max-width: 500px;
-    text-align: center;
-    position: relative;
+    width: 100% !important;
+    max-width: 500px !important;
+    text-align: center !important;
+    position: relative !important;
+  }
+
+  .footer-col:last-child {
+    text-align: left !important;
+  }
+
+  .contact-item {
+    justify-content: flex-start !important; 
   }
 
   .contact-item a {
-    text-align: start;
-    font-size: 14px;
+    text-align: left !important;
+    font-size: 14px !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .footer-col:first-child .social-title {
+    margin-top: 360px !important; 
+  }
+
+  .footer-col:first-child .social-icons {
+    margin-top: 400px !important; 
+  }
+}
+
+@media (max-width: 345px) {
+  .footer-col:first-child .social-title {
+    margin-top: 400px !important; 
+  }
+
+  .footer-col:first-child .social-icons {
+    margin-top: 450px !important; 
   }
 }

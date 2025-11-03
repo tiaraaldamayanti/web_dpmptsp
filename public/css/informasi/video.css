@@ -37,7 +37,7 @@ body {
 }
 
 #galleries {
-    min-height: 300px; /* bisa disesuaikan */
+    min-height: 300px; 
 }
 
 /* Custom styling untuk Unite Gallery */
@@ -73,17 +73,6 @@ body {
     color: #e0e0e0 !important;
     font-size: 14px !important;
     line-height: 1.4 !important;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .judul-wrapper { margin-top: 120px; }
-    .judul-wrapper .judul { font-size: 26px; }
-    .container { padding: 0 15px; }
-}
-@media (max-width: 480px) {
-    .judul-wrapper { margin-top: 100px; }
-    .judul-wrapper .judul { font-size: 22px; }
 }
 
 /* Pagination */
@@ -135,4 +124,35 @@ body {
     background: #e0e0e0;
     color: #aaa;
     pointer-events: none;
+}
+
+/* Responsive */
+@media (max-width: 820px) {
+    .judul-wrapper { 
+        margin-top: 70px; 
+    }
+}
+
+@media (max-width: 768px) {
+    .judul-wrapper { 
+        margin-top: 80px; 
+    }
+
+    .judul-wrapper 
+    .judul { 
+        font-size: 26px; 
+    }
+
+    .container {
+        padding: 40px 30px;
+    }
+}
+
+@media (max-width: 480px) {
+    .judul-wrapper { 
+        margin-top: 100px; 
+    }
+    .judul-wrapper .judul { 
+        font-size: 18px; 
+    }
 }

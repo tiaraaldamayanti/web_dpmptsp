@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('jangka_pengaduan', function (Blueprint $table) {
             $table->id();
-            $table->string('file'); // simpan path gambar/file
+            $table->string('file'); 
             $table->timestamps();
         });
     }
